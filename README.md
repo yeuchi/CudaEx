@@ -16,7 +16,7 @@ Output: 256 x 1 bitmaps
 1. Generates a raw binary from (0,0,0) -> (25,25,25); input look up table.
 2. Reads a raw binary destination look up table.
 3. Loads a specified bitmap for image processing.
-4. Call device function, call kernel.
+4. Invoke GPU device function, call kernel.
 5. Save bitmap to file as 'processed.bmp'
 
 Input: any 24bpp bitmap image not compressed (example provided) \
