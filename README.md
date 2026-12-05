@@ -2,6 +2,8 @@
 
 ## Test 
 Generates bitmap test images: R, G, B, Gray 256 x 1
+
+Output: 256 x 1 bitmaps \
 > ./test
 <img width="400" alt="Screenshot 2026-11-25 at 6 09 15 PM" src="https://github.com/user-attachments/assets/01d03fdc-9d2f-417c-9d79-410c27f604d4" />
    
