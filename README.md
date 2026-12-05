@@ -1,8 +1,8 @@
 # EE5351 Team Project - Color Mapping
-Course: Applied Parallel Programming, University of Minnesota 
-Instructor: Prof. John Sartori (jsartori@umn.edu)
-Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) 
-Team Members: Amber Deslauriers, Miles Olson, Chi Yeung
+Course: Applied Parallel Programming, University of Minnesota \
+Instructor: Prof. John Sartori (jsartori@umn.edu) \
+Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
+Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu)
 
 
 ## Test 
