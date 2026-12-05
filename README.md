@@ -1,4 +1,9 @@
-# EE5351 Team Project Color Mapping
+# EE5351 Team Project - Color Mapping
+Course: Applied Parallel Programming, University of Minnesota 
+Instructor: Prof. John Sartori (jsartori@umn.edu)
+Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) 
+Team Members: Amber Deslauriers, Miles Olson, Chi Yeung
+
 
 ## Test 
 Generates bitmap test images: R, G, B, Gray 256 x 1
