@@ -1,14 +1,14 @@
-# EE5351 Team Project Color Mapping
+# EE5351 Team Project - Color Mapping
+Course: Applied Parallel Programming, University of Minnesota \
+Instructor: Prof. John Sartori (jsartori@umn.edu) \
+Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
+Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu)
 
-## CUDA Starter
-Learning CUDA parallel programming.  To start, enable nvcc compiler driver as Stephen Smith suggests in his article[1].
-
-> nvcc version 10.2
-
-<img width="400" alt="Screenshot 2026-09-13 at 4 57 44 PM" src="https://github.com/user-attachments/assets/bbf94010-fd45-40d6-91f1-b06fd10fe410" />
 
 ## Test 
 Generates bitmap test images: R, G, B, Gray 256 x 1
+
+Output: 256 x 1 bitmaps 
 > ./test
 <img width="400" alt="Screenshot 2026-11-25 at 6 09 15 PM" src="https://github.com/user-attachments/assets/01d03fdc-9d2f-417c-9d79-410c27f604d4" />
    
@@ -16,27 +16,38 @@ Generates bitmap test images: R, G, B, Gray 256 x 1
 1. Generates a raw binary from (0,0,0) -> (25,25,25); input look up table.
 2. Reads a raw binary destination look up table.
 3. Loads a specified bitmap for image processing.
-4. Call device function, call kernel.
+4. Invoke GPU device function, call kernel.
 5. Save bitmap to file as 'processed.bmp'
 
+Input: any 24bpp bitmap image not compressed (example provided) \
+Output: processed.bmp
 > ./rgb snail.bmp
 <img width="400" alt="Screenshot 2026-11-15 at 6 11 43 PM" src="https://github.com/user-attachments/assets/18fca256-2c46-45fd-9bcc-7e1fd498622b" />
 
 ## UnifiedMem 
 Clone of RGBInputs project with use of UnifiedMemory
 Changed bitmap load into ReadBmpInfo(), ReadBmp() 
+
+Input: any 24bpp bitmap image not compressed (example provided) \
+Output: processed.bmp
 > ./unified maxres.bmp
 <img width="400"  alt="Screenshot 2026-11-25 at 6 06 45 PM" src="https://github.com/user-attachments/assets/5cacaf96-1736-417f-a4d6-6e0120a128a6" />
 
 ## PinnedMem
 Clone of RGBInputs project with use of PinnedMem
 Changed bitmap load into ReadBmpInfo(), ReadBmp()
+
+Input: any 24bpp bitmap image not compressed (example provided) \
+Output: processed.bmp
 > ./pin snail.bmp
 <img width="400" alt="Screenshot 2026-11-25 at 6 07 20 PM" src="https://github.com/user-attachments/assets/3e6e1453-b9ef-4d66-b2db-dec0563d0e8c" />
 
 ## DoubleBuffer
 Clone of PinnedMem project to implement CoddyKit's code. \
 Changed bitmap load into ReadBmpInfo(), ReadBmp() \
+
+Input: any 24bpp bitmap image not compressed (example provided) \
+Output: processed.bmp
 > ./doublebuf large_sky.bmp 1920x1280 (7.3MB) \
 <img width="461" height="752" alt="Screenshot 2026-11-28 at 5 27 04 PM" src="https://github.com/user-attachments/assets/4225bdb5-6c36-4d97-a1c1-ff4e49f1208d" />
 
