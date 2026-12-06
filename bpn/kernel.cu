@@ -28,6 +28,7 @@ void backPropagation(unsigned char *input,
 					float *input_errors,
 					float *output_errors);
 
+unsigned char quantize(float value);
 float absol(double value);
 float Lin_func(double out);
 float Sig_func(double out);
@@ -133,13 +134,13 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
 
 			ranged_num = (rand() % (max - min + 1)) + min;
 
-			double r = absol((double)output[i] - (double)expected[i]) / 255.0;			
-			double g = absol((double)output[i+1] - (double)expected[i+1]) / 255.0;			
-			double b = absol((double)output[i+2] - (double)expected[i+2]) / 255.0;			
-			printf("Percent error at i: %d r: %.2f g: %.2f b: %.2f\n", i, r, g, b);
-			printf("r out: %hhu expected: %hhu \n", output[i], expected[i]);
-			printf("g out: %hhu expected: %hhu \n", output[i+1], expected[i+1]);
-			printf("b out: %hhu expected: %hhu \n", output[i+2], expected[i+2]);
+			double r = absol((double)output[i*3] - (double)expected[i*3]) / 255.0;			
+			double g = absol((double)output[i*3+1] - (double)expected[i*3+1]) / 255.0;			
+			double b = absol((double)output[i*3+2] - (double)expected[i*3+2]) / 255.0;			
+			printf("Percent error at index: %d r: %.2f g: %.2f b: %.2f\n", i, r, g, b);
+			printf("r out: %f expected: %f input: %f\n", (float)output[i*3], (float)expected[i*3], (float)input[i*3]);
+			printf("g out: %f expected: %f input: %f\n", (float)output[i*3+1], (float)expected[i*3+1], (float)input[i*3+1]);
+			printf("b out: %f expected: %f input: %f\n", (float)output[i*3+2], (float)expected[i*3+2], (float)input[i*3+2]);
 		}
 	}
 
@@ -170,13 +171,17 @@ void forwardPropagation(unsigned char *input,
 		for (i = 0; i < NUM_PIXELS; i ++)
 		{
 			// Matrix multiplication
-			sum += (double)input[index+i] / 255.0 * input_weights[weightIndex + i];
+			sum += (double)input[index*3+i] / 255.0 * input_weights[weightIndex + i];
 		}
-		if (FUNC == 0)
-			hiddenLayer[j] = Lin_func(sum);							// linear filtering
+		//printf("j: %d sum: %f \n", j, sum);
 
-		else
+		if (FUNC == 0) {
+			hiddenLayer[j] = Lin_func(sum);							// linear filtering
+		}
+		else {
 			hiddenLayer[j] = Sig_func(sum);							// sigmoid filtering
+		}
+		//printf("hiddenLayer[%d]: %f \n", j, hiddenLayer[j]);
 	}
 
 // --- hidden -> output --------------------
@@ -192,15 +197,21 @@ void forwardPropagation(unsigned char *input,
 			sum += hiddenLayer[j] * output_weights[weightIndex + j];
 		}
 
-		if (FUNC == 0)
+		if (FUNC == 0) {
 			out = Lin_func(sum);									// linear filtering
+		}
 
-		else
+		else {
 			out = Sig_func(sum);									// sigmoid filtering
+		}
 
 		// scale range from (0-10) to (0-255)
-		output[i] = (unsigned char)(out * 255);
+		output[index*3+i] = quantize(out * 255.0);
+		// printf("input[%d]: %f ", i, input[i]);
+		// printf("output[%d]: %f ", i, output[i]);
+		// printf("out: %f sum: %f ", out, sum);
 	}
+	// printf("\n");
 }
 
 void findErrors(float *input_weights,
@@ -269,6 +280,15 @@ void backPropagation(unsigned char *input,
 	}
 }
 
+unsigned char quantize(float value) {
+	if (value > 255)
+		return 255;
+	else if (value < 0)
+		return 0;
+	else
+		return (unsigned char)value;
+}
+
 float absol(double value)
 {
 	if (value >= 0)												// when (+) or zero
@@ -293,6 +313,7 @@ float Lin_func(double out)
 float Sig_func(double out)
 {
 	double e = 2.718281828; 									// natural log value
-	out = 1 / (1 + (float)pow(e, out));							// sigmoid function			
-	return out;
+	double result = 1.0 / (1.0 + pow(e, out));					// sigmoid function
+	//printf("out: %f result: %f ", out, result);
+	return (float)result;
 }

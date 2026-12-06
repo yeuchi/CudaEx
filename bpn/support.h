@@ -7,7 +7,7 @@
 #define NUM_TRAIN_DATA_POINTS 1000
 #define NUM_PIXELS 3
 #define TOTAL_DATA_BYTE_COUNT 3000
-#define NUM_NEURONS 400
+#define NUM_NEURONS 5
 
 // Matrix Structure declaration
 typedef struct {

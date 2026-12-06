@@ -182,21 +182,15 @@ void writeBmp(  char* file_name,        // [in] destination file name path
 
 void initWeights(float* weights, int size) 
 {
-    int		sign  = 0;
-	float	quant = 65534;										// integer entire range
-
+    printf("initWeights() \n");
 	srand ((unsigned) time (NULL));								// seed for random #
-
 
 	for (int a = 0; a < size; a ++)
 	{
-		sign = rand() % 2;
-
-		if (sign != 0)		sign = -1;							// odd  = (-)
-		else				sign = 1;							// even = (+)
-
-		weights[a] = (float) rand() / quant * (float)sign;
+		weights[a] = (float) rand() / (float)RAND_MAX * 0.001;
+        printf("w[%d]: %f ", a, weights[a]);
 	}
+    printf("\n\n");
 }
 
 /*
