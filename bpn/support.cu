@@ -187,7 +187,7 @@ void initWeights(float* weights, int size)
 
 	for (int a = 0; a < size; a ++)
 	{
-		weights[a] = (float) rand() / (float)RAND_MAX * 0.001;
+		weights[a] = (float) rand() / (float)RAND_MAX * 0.00001;
         printf("w[%d]: %f ", a, weights[a]);
 	}
     printf("\n\n");

@@ -313,7 +313,7 @@ float Lin_func(double out)
 float Sig_func(double out)
 {
 	double e = 2.718281828; 									// natural log value
-	double result = 1.0 / (1.0 + pow(e, out));					// sigmoid function
+	double result = 1.0 / (1.0 + pow(e, -out));				// sigmoid function
 	//printf("out: %f result: %f ", out, result);
 	return (float)result;
 }
