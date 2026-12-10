@@ -216,7 +216,7 @@ void writeBmpInfo(  char* file_name,        // [in] destination file name path
     infoHeader.biClrUsed - 0;
     infoHeader.biClrImportant = 0;
 
-    FILE* fp = fopen(file_name, "ab");
+    FILE* fp = fopen(file_name, "wb");
     if (!fp) {
         perror("Failed to open file");
         return;

@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+extern double benchmark_kernel_seconds;
+
 __constant__ float d_XYZ_matrix[9];
 __constant__ float d_inverse_XYZ_matrix[9];
 
@@ -244,8 +246,20 @@ void convertRGBToRGB(
     if(cuda_ret != cudaSuccess)
         FATAL("Unable to complete input transfers");
 
-    Timer timer;
-    startTime(&timer);
+    // Measure kernel execution using CUDA events
+    cudaEvent_t kernel_start, kernel_stop;
+
+    cuda_ret = cudaEventCreate(&kernel_start);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to create start event");
+
+    cuda_ret = cudaEventCreate(&kernel_stop);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to create stop event");
+
+    cuda_ret = cudaEventRecord(kernel_start, stream);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to record start event");
 
     // Launch combined kernel in the same stream
     convertRGBToRGBKernel<<<gridDim, blockDim, 0, stream>>>(
@@ -266,12 +280,25 @@ void convertRGBToRGB(
     if(cuda_ret != cudaSuccess)
         FATAL("Kernel launch failed");
 
-    cuda_ret = cudaStreamSynchronize(stream);
+    cuda_ret = cudaEventRecord(kernel_stop, stream);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to record stop event");
+
+    cuda_ret = cudaEventSynchronize(kernel_stop);
     if(cuda_ret != cudaSuccess)
         FATAL("Kernel execution failed");
 
-    stopTime(&timer);
-    printf("Kernel execution: %f s\n", elapsedTime(timer));
+    float kernel_ms;
+    cuda_ret = cudaEventElapsedTime(&kernel_ms, kernel_start, kernel_stop);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to measure kernel execution");
+
+    benchmark_kernel_seconds = kernel_ms / 1000.0;
+
+    printf("Kernel execution: %.9f s\n", benchmark_kernel_seconds);
+
+    cudaEventDestroy(kernel_start);
+    cudaEventDestroy(kernel_stop);
 
     // Copy output image
     cuda_ret = cudaMemcpyAsync(
@@ -634,8 +661,20 @@ void convertRGBToCMYK(
     if(cuda_ret != cudaSuccess)
         FATAL("Unable to complete input transfers");
 
-    Timer timer;
-    startTime(&timer);
+    // Measure kernel execution using CUDA events
+    cudaEvent_t kernel_start, kernel_stop;
+
+    cuda_ret = cudaEventCreate(&kernel_start);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to create start event");
+
+    cuda_ret = cudaEventCreate(&kernel_stop);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to create stop event");
+
+    cuda_ret = cudaEventRecord(kernel_start, stream);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to record start event");
 
     // Launch combined kernel in the same stream
     convertRGBToCMYKKernel<<<gridDim, blockDim, 0, stream>>>(
@@ -662,12 +701,25 @@ void convertRGBToCMYK(
     if(cuda_ret != cudaSuccess)
         FATAL("Kernel launch failed");
 
-    cuda_ret = cudaStreamSynchronize(stream);
+    cuda_ret = cudaEventRecord(kernel_stop, stream);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to record stop event");
+
+    cuda_ret = cudaEventSynchronize(kernel_stop);
     if(cuda_ret != cudaSuccess)
         FATAL("Kernel execution failed");
 
-    stopTime(&timer);
-    printf("Kernel execution: %f s\n", elapsedTime(timer));
+    float kernel_ms;
+    cuda_ret = cudaEventElapsedTime(&kernel_ms, kernel_start, kernel_stop);
+    if(cuda_ret != cudaSuccess)
+        FATAL("Unable to measure kernel execution");
+
+    benchmark_kernel_seconds = kernel_ms / 1000.0;
+
+    printf("Kernel execution: %.9f s\n", benchmark_kernel_seconds);
+
+    cudaEventDestroy(kernel_start);
+    cudaEventDestroy(kernel_stop);
 
     // Copy output image
     cuda_ret = cudaMemcpyAsync(

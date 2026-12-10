@@ -6,6 +6,8 @@
 #include <cuda_runtime.h>
 #include <string.h>
 
+extern double benchmark_kernel_seconds;
+
 __constant__ float d_XYZ_matrix[9];
 __constant__ float d_inverse_XYZ_matrix[9];
 
@@ -103,9 +105,8 @@ __global__ void convertRGBToRGBKernel(
 #define CHUNK_BYTES (4 * 1024 * 1024) // Target 4 MiB per chunk
 
 void convertRGBToRGBDoubleBuffered(
-    char *input_file,
-    char *output_file,
-    int data_offset,
+    const uint8_t *h_input_image,
+    uint8_t *h_output_image,
     uint32_t image_width,
     int32_t image_height,
     uint32_t row_size,
@@ -192,8 +193,9 @@ void convertRGBToRGBDoubleBuffered(
     unsigned char *d_in[2], *d_out[2];
     cudaStream_t streams[2];
     cudaEvent_t kernel_start[2], kernel_stop[2];
-    size_t items_read[2] = {0, 0};
-    float kernel_ms = 0.0f;
+    size_t output_bytes[2] = {0, 0};
+    size_t output_offsets[2] = {0, 0};
+    double kernel_ms = 0.0;
 
     for(int i = 0; i < 2; i++)
     {
@@ -226,7 +228,6 @@ void convertRGBToRGBDoubleBuffered(
     dim3 blockDim(BLOCK_SIZE, BLOCK_SIZE);
     size_t iter = 0;
     uint32_t rows_processed = 0;
-    int totalOffset = data_offset;
 
     // Main double-buffering loop ---------------------------------------------
     while(rows_processed < actual_height)
@@ -248,25 +249,23 @@ void convertRGBToRGBDoubleBuffered(
                 FATAL("Unable to measure kernel time");
             kernel_ms += elapsed_ms;
 
-            // Append the completed chunk in its original file order.
-            writeBmpData(output_file, h_out[cur], items_read[cur]);
+            // Assemble the completed RGB chunk in its original row order.
+            memcpy(h_output_image + output_offsets[cur],
+                   h_out[cur], output_bytes[cur]);
         }
 
-        // Handle the last chunk without reading beyond the image data.
+        // Handle the last chunk without accessing beyond the image data.
         uint32_t current_rows = actual_height - rows_processed;
         if(current_rows > rows_per_chunk)
             current_rows = rows_per_chunk;
 
         size_t current_bytes = (size_t)current_rows * row_size;
+        output_bytes[cur] = current_bytes;
+        output_offsets[cur] = (size_t)rows_processed * row_size;
 
-        // readBmp's chunk size, return value and offset are in bytes.
-        items_read[cur] = readBmp(
-            h_in[cur], (int)current_bytes, totalOffset, input_file
-        );
-        if(items_read[cur] != current_bytes)
-            FATAL("Unable to read complete BMP chunk");
-
-        totalOffset += (int)current_bytes;
+        // Stage input rows from the host image, without file I/O.
+        memcpy(h_in[cur], h_input_image + (size_t)rows_processed * row_size,
+               current_bytes);
 
         // Enqueue the copy, kernel, and return copy on the same stream.
         cuda_ret = cudaMemcpyAsync(
@@ -341,11 +340,14 @@ void convertRGBToRGBDoubleBuffered(
             FATAL("Unable to measure kernel time");
         kernel_ms += elapsed_ms;
 
-        writeBmpData(output_file, h_out[slot], items_read[slot]);
+        memcpy(h_output_image + output_offsets[slot],
+               h_out[slot], output_bytes[slot]);
     }
 
-    printf("Kernel execution (sum of chunk event times): %f s\n",
-           kernel_ms / 1000.0f);
+    benchmark_kernel_seconds = kernel_ms / 1000.0;
+
+    printf("Kernel execution (sum of chunk event times): %.9f s\n",
+           benchmark_kernel_seconds);
 
     // Free memory ------------------------------------------------------------
     for(int i = 0; i < 2; i++)
@@ -549,9 +551,8 @@ __global__ void convertRGBToCMYKKernel(
 }
 
 void convertRGBToCMYKDoubleBuffered(
-    char *input_file,
+    const uint8_t *h_input_image,
     uint8_t *h_output_image,
-    int data_offset,
     uint32_t image_width,
     int32_t image_height,
     uint32_t row_size,
@@ -659,10 +660,9 @@ void convertRGBToCMYKDoubleBuffered(
     unsigned char *d_in[2], *d_out[2];
     cudaStream_t streams[2];
     cudaEvent_t kernel_start[2], kernel_stop[2];
-    size_t items_read[2] = {0, 0};
     size_t output_bytes[2] = {0, 0};
     size_t output_offsets[2] = {0, 0};
-    float kernel_ms = 0.0f;
+    double kernel_ms = 0.0;
 
     for(int i = 0; i < 2; i++)
     {
@@ -695,7 +695,6 @@ void convertRGBToCMYKDoubleBuffered(
     dim3 blockDim(BLOCK_SIZE, BLOCK_SIZE);
     size_t iter = 0;
     uint32_t rows_processed = 0;
-    int totalOffset = data_offset;
 
     // Main double-buffering loop ---------------------------------------------
     while(rows_processed < actual_height)
@@ -722,7 +721,7 @@ void convertRGBToCMYKDoubleBuffered(
                    h_out[cur], output_bytes[cur]);
         }
 
-        // Handle the last chunk without reading beyond the image data.
+        // Handle the last chunk without accessing beyond the image data.
         uint32_t current_rows = actual_height - rows_processed;
         if(current_rows > rows_per_chunk)
             current_rows = rows_per_chunk;
@@ -731,14 +730,9 @@ void convertRGBToCMYKDoubleBuffered(
         output_bytes[cur] = (size_t)current_rows * output_row_size;
         output_offsets[cur] = (size_t)rows_processed * output_row_size;
 
-        // readBmp's chunk size, return value and offset are in bytes.
-        items_read[cur] = readBmp(
-            h_in[cur], (int)current_bytes, totalOffset, input_file
-        );
-        if(items_read[cur] != current_bytes)
-            FATAL("Unable to read complete BMP chunk");
-
-        totalOffset += (int)current_bytes;
+        // Stage input rows from the host image, without file I/O.
+        memcpy(h_in[cur], h_input_image + (size_t)rows_processed * row_size,
+               current_bytes);
 
         // Enqueue the copy, kernel, and return copy on the same stream.
         cuda_ret = cudaMemcpyAsync(
@@ -818,8 +812,10 @@ void convertRGBToCMYKDoubleBuffered(
                h_out[slot], output_bytes[slot]);
     }
 
-    printf("Kernel execution (sum of chunk event times): %f s\n",
-           kernel_ms / 1000.0f);
+    benchmark_kernel_seconds = kernel_ms / 1000.0;
+
+    printf("Kernel execution (sum of chunk event times): %.9f s\n",
+           benchmark_kernel_seconds);
 
     // Free memory ------------------------------------------------------------
     for(int i = 0; i < 2; i++)

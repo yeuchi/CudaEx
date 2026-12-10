@@ -1,4 +1,4 @@
-#include "color_converter.cuh"
+#include "color_converter_cpu.h"
 #include "icc_parser.hpp"
 #include "support.h"
 #include <stdio.h>
@@ -31,122 +31,6 @@ float interpolateCurveCPU(
     float fraction = index - low;
 
     return lut[low] + fraction * (lut[high] - lut[low]);
-}
-
-// Converts and RGB image to CMYK
-void convertRGBToCMYKCPU(
-    uint8_t *input_image,
-    uint8_t *output_image,
-    uint32_t image_width,
-    int32_t  image_height,
-    uint32_t row_size,
-    float   *XYZ_matrix,
-    float   *red_TRC_lut,
-    float   *green_TRC_lut,
-    float   *blue_TRC_lut,
-    float   *l_b_curve,
-    float   *a_b_curve,
-    float   *b_b_curve,
-    float   *cmyk_lut,
-    float   *cyan_a_curve,
-    float   *magenta_a_curve,
-    float   *yellow_a_curve,
-    float   *black_a_curve,
-    float    lab_scale
-)
-{
-    uint32_t actual_height = abs(image_height);
-
-    for (int i = 0; i < image_width; i++) {
-        for (int j = 0; j < actual_height; j++) {
-            uint32_t idx = i;
-            uint32_t idy = j;
-
-            // Locate input pixel (BGR format)
-            size_t input_idx = (size_t)idy * row_size + idx * 3;
-
-            uint8_t b = input_image[input_idx];
-            uint8_t g = input_image[input_idx + 1];
-            uint8_t r = input_image[input_idx + 2];
-
-            // Apply source tone response curves
-            float linear_r = red_TRC_lut[r];
-            float linear_g = green_TRC_lut[g];
-            float linear_b = blue_TRC_lut[b];
-
-            // RGB to XYZ matrix multiplication
-            float X = XYZ_matrix[0] * linear_r
-                    + XYZ_matrix[1] * linear_g
-                    + XYZ_matrix[2] * linear_b;
-
-            float Y = XYZ_matrix[3] * linear_r
-                    + XYZ_matrix[4] * linear_g
-                    + XYZ_matrix[5] * linear_b;
-
-            float Z = XYZ_matrix[6] * linear_r
-                    + XYZ_matrix[7] * linear_g
-                    + XYZ_matrix[8] * linear_b;
-
-            // XYZ to CIELAB using the ICC D50 reference white
-            float fx = labfunctionCPU(X / 0.9642f);
-            float fy = labfunctionCPU(Y);
-            float fz = labfunctionCPU(Z / 0.8249f);
-
-            float L = 116.0f * fy - 16.0f;
-            float A = 500.0f * (fx - fy);
-            float B = 200.0f * (fy - fz);
-
-            // Normalize CIELAB to [0, 1]
-            L = fminf(fmaxf(L / 100.0f, 0.0f), 1.0f);
-            A = fminf(fmaxf((A + 128.0f) / 255.0f, 0.0f), 1.0f);
-            B = fminf(fmaxf((B + 128.0f) / 255.0f, 0.0f), 1.0f);
-
-            // Apply B curves
-            L = interpolateCurveCPU(L * lab_scale, l_b_curve, B_CURVE_SIZE);
-            A = interpolateCurveCPU(A * lab_scale, a_b_curve, B_CURVE_SIZE);
-            B = interpolateCurveCPU(B * lab_scale, b_b_curve, B_CURVE_SIZE);
-
-            // Apply CMYK CLUT
-            float cmyk[4];
-
-            interpolateCMYKCLUTCPU(L, A, B, cmyk_lut, cmyk);
-
-            // Apply A curves
-            cmyk[0] = interpolateCurveCPU(cmyk[0], cyan_a_curve, A_CURVE_SIZE);
-            cmyk[1] = interpolateCurveCPU(cmyk[1], magenta_a_curve, A_CURVE_SIZE);
-            cmyk[2] = interpolateCurveCPU(cmyk[2], yellow_a_curve, A_CURVE_SIZE);
-            cmyk[3] = interpolateCurveCPU(cmyk[3], black_a_curve, A_CURVE_SIZE);
-
-            // Locate output pixel (CMYK format, no padding)
-            size_t output_idx = ((size_t)idy * image_width + idx) * 4;
-
-            // Convert normalized CMYK to 8-bit CMYK
-            for (int c = 0; c < 4; c++)
-            {
-                float value = fminf(fmaxf(cmyk[c], 0.0f), 1.0f);
-
-                output_image[output_idx + c] =
-                    (uint8_t)__float2int_rn(value * 255.0f);
-            }
-        }
-    }
-}
-
-uint8_t inverseTRCCPU(float linear, const float *inverse_lut)
-{
-    // Clamp linear RGB to [0, 1]
-    linear = fminf(fmaxf(linear, 0.0f), 1.0f);
-
-    float index = linear * (INVERSE_TRC_SIZE - 1);
-    int low = (int)index;
-    int high = (low < INVERSE_TRC_SIZE - 1) ? low + 1 : low;
-    float fraction = index - low;
-
-    // Interpolate and convert normalized RGB to 8-bit RGB
-    float value = inverse_lut[low]
-                + fraction * (inverse_lut[high] - inverse_lut[low]);
-
-    return (uint8_t)__float2int_rn(value * 255.0f);
 }
 
 void interpolateCMYKCLUTCPU(
@@ -211,11 +95,127 @@ void interpolateCMYKCLUTCPU(
     }
 }
 
+// Converts and RGB image to CMYK
+void convertRGBToCMYKCPU(
+    uint8_t *input_image,
+    uint8_t *output_image,
+    uint32_t image_width,
+    int32_t  image_height,
+    uint32_t row_size,
+    float   *XYZ_matrix,
+    float   *red_TRC_lut,
+    float   *green_TRC_lut,
+    float   *blue_TRC_lut,
+    float   *l_b_curve,
+    float   *a_b_curve,
+    float   *b_b_curve,
+    float   *cmyk_lut,
+    float   *cyan_a_curve,
+    float   *magenta_a_curve,
+    float   *yellow_a_curve,
+    float   *black_a_curve,
+    float    lab_scale
+)
+{
+    uint32_t actual_height = abs(image_height);
+
+    for (uint32_t j = 0; j < actual_height; j++) {
+        for (uint32_t i = 0; i < image_width; i++) {
+            uint32_t idx = i;
+            uint32_t idy = j;
+
+            // Locate input pixel (BGR format)
+            size_t input_idx = (size_t)idy * row_size + idx * 3;
+
+            uint8_t b = input_image[input_idx];
+            uint8_t g = input_image[input_idx + 1];
+            uint8_t r = input_image[input_idx + 2];
+
+            // Apply source tone response curves
+            float linear_r = red_TRC_lut[r];
+            float linear_g = green_TRC_lut[g];
+            float linear_b = blue_TRC_lut[b];
+
+            // RGB to XYZ matrix multiplication
+            float X = XYZ_matrix[0] * linear_r
+                    + XYZ_matrix[1] * linear_g
+                    + XYZ_matrix[2] * linear_b;
+
+            float Y = XYZ_matrix[3] * linear_r
+                    + XYZ_matrix[4] * linear_g
+                    + XYZ_matrix[5] * linear_b;
+
+            float Z = XYZ_matrix[6] * linear_r
+                    + XYZ_matrix[7] * linear_g
+                    + XYZ_matrix[8] * linear_b;
+
+            // XYZ to CIELAB using the ICC D50 reference white
+            float fx = labFunctionCPU(X / 0.9642f);
+            float fy = labFunctionCPU(Y);
+            float fz = labFunctionCPU(Z / 0.8249f);
+
+            float L = 116.0f * fy - 16.0f;
+            float A = 500.0f * (fx - fy);
+            float B = 200.0f * (fy - fz);
+
+            // Normalize CIELAB to [0, 1]
+            L = fminf(fmaxf(L / 100.0f, 0.0f), 1.0f);
+            A = fminf(fmaxf((A + 128.0f) / 255.0f, 0.0f), 1.0f);
+            B = fminf(fmaxf((B + 128.0f) / 255.0f, 0.0f), 1.0f);
+
+            // Apply B curves
+            L = interpolateCurveCPU(L * lab_scale, l_b_curve, B_CURVE_SIZE);
+            A = interpolateCurveCPU(A * lab_scale, a_b_curve, B_CURVE_SIZE);
+            B = interpolateCurveCPU(B * lab_scale, b_b_curve, B_CURVE_SIZE);
+
+            // Apply CMYK CLUT
+            float cmyk[4];
+
+            interpolateCMYKCLUTCPU(L, A, B, cmyk_lut, cmyk);
+
+            // Apply A curves
+            cmyk[0] = interpolateCurveCPU(cmyk[0], cyan_a_curve, A_CURVE_SIZE);
+            cmyk[1] = interpolateCurveCPU(cmyk[1], magenta_a_curve, A_CURVE_SIZE);
+            cmyk[2] = interpolateCurveCPU(cmyk[2], yellow_a_curve, A_CURVE_SIZE);
+            cmyk[3] = interpolateCurveCPU(cmyk[3], black_a_curve, A_CURVE_SIZE);
+
+            // Locate output pixel (CMYK format, no padding)
+            size_t output_idx = ((size_t)idy * image_width + idx) * 4;
+
+            // Convert normalized CMYK to 8-bit CMYK
+            for (int c = 0; c < 4; c++)
+            {
+                float value = fminf(fmaxf(cmyk[c], 0.0f), 1.0f);
+
+                output_image[output_idx + c] =
+                    (uint8_t)nearbyintf(value * 255.0f);
+            }
+        }
+    }
+}
+
+uint8_t inverseTRCCPU(float linear, const float *inverse_lut)
+{
+    // Clamp linear RGB to [0, 1]
+    linear = fminf(fmaxf(linear, 0.0f), 1.0f);
+
+    float index = linear * (INVERSE_TRC_SIZE - 1);
+    int low = (int)index;
+    int high = (low < INVERSE_TRC_SIZE - 1) ? low + 1 : low;
+    float fraction = index - low;
+
+    // Interpolate and convert normalized RGB to 8-bit RGB
+    float value = inverse_lut[low]
+                + fraction * (inverse_lut[high] - inverse_lut[low]);
+
+    return (uint8_t)nearbyintf(value * 255.0f);
+}
+
 void convertRGBToRGBCPU(
     const uint8_t *input_image,
     uint8_t *output_image,
     uint32_t image_width,
-    uint32_t image_height,
+    int32_t  image_height,
     uint32_t row_size,
     const float *XYZ_matrix,
     const float *inverse_XYZ_matrix,
@@ -227,8 +227,10 @@ void convertRGBToRGBCPU(
     const float *blue_inverse_TRC_lut
 )
 {
-    for (uint32_t idx = 0; idx < abs(image_width); idx++) {
-        for (uint32_t idy = 0; idy < image_height; idy++) {
+    uint32_t actual_height = abs(image_height);
+
+    for (uint32_t idx = 0; idx < image_width; idx++) {
+        for (uint32_t idy = 0; idy < actual_height; idy++) {
 
             // Locate input pixel (BGR format)
             size_t pixel_idx = (size_t)idy * row_size + idx * 3;
