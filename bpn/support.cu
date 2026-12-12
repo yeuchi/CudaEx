@@ -83,7 +83,7 @@ unsigned char* readBmp( int *width,             // [out] image width in pixels
                         int *rowSize,           // [out] image row byte count
                         char* file_name)        // [in] filename and path
 {
-    printf("\n\nreadBmp() %s\n", file_name);
+    printf("readBmp() %s\n", file_name);
     
     FILE* f = fopen(file_name, "rb");
     if (!f) {
@@ -139,7 +139,7 @@ void writeBmp(  char* file_name,        // [in] destination file name path
                 int width,              // [in] image width
                 int height,             // [in] image height
                 int rowStride) {        // [in] row size in bytes
-    printf("\n\nwriteBMP() %s\n", file_name);
+    printf("writeBMP() %s\n", file_name);
 
     int padding = rowStride - (width * 3);
     uint32_t dataSize = rowStride * height;
@@ -182,15 +182,15 @@ void writeBmp(  char* file_name,        // [in] destination file name path
 
 void initWeights(float* weights, int size) 
 {
-    printf("initWeights() \n");
+    //printf("initWeights() \n");
 	srand ((unsigned) time (NULL));								// seed for random #
 
 	for (int a = 0; a < size; a ++)
 	{
 		weights[a] = (float) rand() / (float)RAND_MAX * 0.00001;
-        printf("w[%d]: %f ", a, weights[a]);
+        //printf("w[%d]: %f ", a, weights[a]);
 	}
-    printf("\n\n");
+    //printf("\n\n");
 }
 
 /*

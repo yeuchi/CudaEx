@@ -9,11 +9,13 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
                  unsigned char* expected);           // [in] array of output of RGB triplets (for now)
 
 void deviceRun  (unsigned char* input,              // [in] array of inputs of RGB triplets
-                 int numInputPoints,                // [in] input array size in bytes
-                 float* weights,                    // [in] array of hidden layer weights
-                 int weights_size,                  // [in] weights array size in bytes
-                 unsigned char* output_expected,    // [in] array of output of RGB triplets (for now)
-                 int numOutputPoints);              // [in] output array size in bytes
+                 int width,
+				 int rowSize,                        // [in] 1 row of image size
+				 int height,
+				 float *input_layer_weights, 
+                 float *hidden_layer_neurons,
+                 float *output_layer_weights,
+                 unsigned char* output);
                         
 /*
  * 1) ./bpn train 
@@ -64,6 +66,8 @@ int main (int argc, char *argv[])
 
     unsigned char *input;   
     unsigned char *expected;
+    unsigned char *output;
+    int width, height, rowSize;
     input = (unsigned char*)malloc(TOTAL_DATA_BYTE_COUNT);
     expected = (unsigned char*)malloc(TOTAL_DATA_BYTE_COUNT);
     generateRGBData(input);
@@ -72,62 +76,52 @@ int main (int argc, char *argv[])
 
     // Launch kernel using standard sgemm interface ---------------------------
     printf("train...\n"); fflush(stdout);
-    startTime(&timer);
 
-    // if(argc < 2) {
-    //     printf("Need to enter argument, train or run\n");
-    //     return 1;
-    // }
-
-    // if(argv[1] == "train") {
+    if(argc < 2) {
         deviceTrain(input, 
                     input_layer_weights, 
                     hidden_layer_neurons,
                     output_layer_weights,
                     expected);
+    }
+    else {
+        deviceTrain(input, 
+                    input_layer_weights, 
+                    hidden_layer_neurons,
+                    output_layer_weights,
+                    expected);
+        free(input);
+        
+        input = readBmp(&width, &height, &rowSize, argv[1]);
+        output = (unsigned char*)malloc(height*rowSize);
+
+        printf("process image...\n"); fflush(stdout);
+
+        deviceRun(  input, 
+                    width,
+                    height,
+                    rowSize,
+                    input_layer_weights, 
+                    hidden_layer_neurons,
+                    output_layer_weights,
+                    output); 
+                
         cudaDeviceSynchronize();
 
-        /*
-         * TODO someday -- NUM_NEURONS may be dynamic from read file
-         */
-        writeWeights2File("input_layer_weights.bin", input_layer_weights, weight_size);
-        writeWeights2File("output_layer_weights.bin", output_layer_weights, weight_size);
-    // }
+        writeBmp("processed.bmp", output, width, height, rowSize);
+    }
 
-    // else if(argv[1] == "run") {
-    //     weights = readWeightsFile("weights.bin", &weights_size);
-    //     if(weights != NULL) {
-    //         input = readBmp(&width, &height, &rowSize, argv[1]);
-    //         dataSize = height*rowSize;
-    //         output = (unsigned char*)malloc(dataSize);
-    //         deviceRun(input, dataSize, weights, weights_size, output, dataSize);
-    //         cudaDeviceSynchronize();
-    //         writeBmp("output.bmp", output, width, height, rowSize);
-    //     }
-    // }
-    // else {
-    //     printf("Need to enter argument, train or run\n");
-    //     return 1;
-    // }
-    
 	if(cuda_ret != cudaSuccess) FATAL("Unable to launch kernel");
     stopTime(&timer); printf("%f s\n", elapsedTime(timer));
 
-    // Copy device variables from host ----------------------------------------
-
-    // printf("Copying data from device to host...\n"); fflush(stdout);
-    // startTime(&timer);
-
-    // stopTime(&timer); printf("%f s\n", elapsedTime(timer));
-
-  
     // Free memory ------------------------------------------------------------
 
-    free(input_layer_weights);
-    free(output_layer_weights);
-    free(hidden_layer_neurons);
-    free(input);
-    free(expected);
+    // free(input_layer_weights);
+    // free(output_layer_weights);
+    // free(hidden_layer_neurons);
+    // free(input);
+    //free(output);
+    //free(expected);
     return 0;
 }
 

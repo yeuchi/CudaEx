@@ -78,10 +78,34 @@ __global__ void kernel(unsigned char* src_lut,              // [in] source look 
 }
 
 void deviceRun  (unsigned char* input,              // [in] array of inputs of RGB triplets
-                 float* weights,                    // [in] array of hidden layer weights
-                 unsigned char* output_expected)    // [in] array of output of RGB triplets (for now)
+                 int width,
+				 int rowSize,                        // [in] 1 row of image size
+				 int height,
+				 float *input_layer_weights, 
+                 float *hidden_layer_neurons,
+                 float *output_layer_weights,
+                 unsigned char* output)
 {
-    
+	int min = 1, max = 100;
+	srand((unsigned int)time(NULL));
+    int ranged_num = (rand() % (max - min + 1)) + min;
+
+	for(int y=0; y<height; y++) {
+		for (int x=0; x<width; x++) {
+			int i = y * rowSize + x * NUM_PIXELS;
+			forwardPropagation(input,
+							input_layer_weights,
+							hidden_layer_neurons,
+							output_layer_weights,
+							output,
+							i);
+			if(i%100<ranged_num){
+				printf("input r:%.0f g:%.0f g:%.0f \n", (float)input[i], (float)input[i+1],(float)input[i+2]);
+				printf("output r:%.0f g:%.0f g:%.0f \n", (float)output[i], (float)output[i+1],(float)output[i+2]);
+			}
+			ranged_num = (rand() % (max - min + 1)) + min;
+		}
+	}
 }
 
 void deviceTrain(unsigned char* input,              // [in] array of inputs of RGB triplets
@@ -103,6 +127,8 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
     int ranged_num = (rand() % (max - min + 1)) + min;
 
 	for(i=0; i<NUM_TRAIN_DATA_POINTS; i++) {
+
+		int index = rand() % NUM_TRAIN_DATA_POINTS * NUM_PIXELS;
 		//printf("i %i \n");
 		//printf("forwardPropagation \n");
 		forwardPropagation(input,
@@ -110,7 +136,7 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
 							hidden_layer_neurons,
 							output_layer_weights,
 							output,
-							i);
+							index);
 	
 		//printf("findErrors \n");
 		findErrors(input_layer_weights,
@@ -118,7 +144,7 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
 					output_layer_weights,
 					output,
 					expected,
-					i,
+					index,
 					input_errors,
 					output_errors);
 
@@ -130,18 +156,16 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
 					input_errors,
 					output_errors);
 		
-		if(i%100==ranged_num){
-
-			ranged_num = (rand() % (max - min + 1)) + min;
-
-			double r = absol((double)output[i*3] - (double)expected[i*3]) / 255.0;			
-			double g = absol((double)output[i*3+1] - (double)expected[i*3+1]) / 255.0;			
-			double b = absol((double)output[i*3+2] - (double)expected[i*3+2]) / 255.0;			
-			printf("Percent error at index: %d r: %.2f g: %.2f b: %.2f\n", i, r, g, b);
-			printf("r out: %f expected: %f input: %f\n", (float)output[i*3], (float)expected[i*3], (float)input[i*3]);
-			printf("g out: %f expected: %f input: %f\n", (float)output[i*3+1], (float)expected[i*3+1], (float)input[i*3+1]);
-			printf("b out: %f expected: %f input: %f\n", (float)output[i*3+2], (float)expected[i*3+2], (float)input[i*3+2]);
+		if(i%100>ranged_num){
+			double r = absol((double)output[index] - (double)expected[index]) / 255.0;			
+			double g = absol((double)output[index+1] - (double)expected[index+1]) / 255.0;			
+			double b = absol((double)output[index+2] - (double)expected[index+2]) / 255.0;			
+			printf("Error index: %d r: %.2f %% g: %.2f %% b: %.2f %% mean: %.2f %%\n", i, r*100.0, g*100.0, b*100.0, (r+g+b)/3.0*100.0);
+			printf("r out: %f expected: %f input: %f\n", (float)output[index], (float)expected[index], (float)input[index]);
+			printf("g out: %f expected: %f input: %f\n", (float)output[index+1], (float)expected[index+1], (float)input[index+1]);
+			printf("b out: %f expected: %f input: %f\n", (float)output[index+2], (float)expected[index+2], (float)input[index+2]);
 		}
+		ranged_num = (rand() % (max - min + 1)) + min;
 	}
 
 	free(output);
@@ -171,7 +195,7 @@ void forwardPropagation(unsigned char *input,
 		for (i = 0; i < NUM_PIXELS; i ++)
 		{
 			// Matrix multiplication
-			sum += (double)input[index*3+i] / 255.0 * input_weights[weightIndex + i];
+			sum += (double)input[index+i] / 255.0 * input_weights[weightIndex + i];
 		}
 		//printf("j: %d sum: %f \n", j, sum);
 
@@ -206,7 +230,7 @@ void forwardPropagation(unsigned char *input,
 		}
 
 		// scale range from (0-10) to (0-255)
-		output[index*3+i] = quantize(out * 255.0);
+		output[index+i] = quantize(out * 255.0);
 		// printf("input[%d]: %f ", i, input[i]);
 		// printf("output[%d]: %f ", i, output[i]);
 		// printf("out: %f sum: %f ", out, sum);
@@ -228,13 +252,15 @@ void findErrors(float *input_weights,
 	double totalError = 0;
 	for (i = 0; i < NUM_PIXELS; i ++){
 		// normalize to range (0 - 1)
-		int p = index * NUM_PIXELS + i; 
+		int p = index + i; 
 		float out = (float)output[p]/255.0;
 		float exp = (float)expected[p]/255.0;
 
-		output_errors[i] = (exp - out) * (exp - out) / 2;
+		output_errors[i] = (exp - out) / NUM_PIXELS;
+		//printf("output_errors[%d]: %f ", i, output_errors[i]);
 		totalError += output_errors[i];
 	}
+	//printf("\n");
 
 // --- error of hidden layer ---------------
 
@@ -246,7 +272,9 @@ void findErrors(float *input_weights,
 		}
 
 		input_errors[i] = hiddenLayer[i] * (1.0 - hiddenLayer[i] ) * buff;
+		//printf("input_errors[%d]: %f ", i, input_errors[i]);
 	}
+	//printf("\n");
 }
 
 void backPropagation(unsigned char *input,
