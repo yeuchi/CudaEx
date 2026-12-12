@@ -76,8 +76,7 @@ Reviving BPN-main code in attempt to use CUDA GPU. \
 Faulty - only produces 0. \
 Test/debug in progress for training. \
 > ./bpn 
-<img width="385" height="905" alt="Screenshot 2026-11-29 at 7 52 05 PM" src="https://github.com/user-attachments/assets/f5c9944c-87c9-47e1-91fa-6989c952b9c9" />
-
+<img width="645" height="501" alt="Screenshot 2026-12-12 at 3 41 51 PM" src="https://github.com/user-attachments/assets/e45845c9-d2c5-4e92-be65-b929186e2a70" />
 
 
 
