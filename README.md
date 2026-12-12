@@ -80,7 +80,7 @@ To train, use below command
 To train, then process image
 > ./bpn maxres.bmp
 
-<img width="645" height="501" alt="Screenshot 2026-12-12 at 3 41 51 PM" src="https://github.com/user-attachments/assets/e45845c9-d2c5-4e92-be65-b929186e2a70" />
+<img width="649" height="1021" alt="Screenshot 2026-12-12 at 4 01 38 PM" src="https://github.com/user-attachments/assets/cad73bde-8b2b-400b-9c7b-1afb32c81a1f" />
 
 
 
