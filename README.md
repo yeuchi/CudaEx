@@ -25,8 +25,8 @@ Output: processed.bmp
 <img width="400" alt="Screenshot 2026-11-15 at 6 11 43 PM" src="https://github.com/user-attachments/assets/18fca256-2c46-45fd-9bcc-7e1fd498622b" />
 
 ## UnifiedMem 
-Next best thing to exercising GMAC (recommend library).
-Clone of RGBInputs project with use of UnifiedMemory
+Next best thing to exercising GMAC (recommend library). \
+Clone of RGBInputs project with use of UnifiedMemory \
 Changed bitmap load into ReadBmpInfo(), ReadBmp() 
 
 Input: any 24bpp bitmap image not compressed (example provided) \
