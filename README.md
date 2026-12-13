@@ -12,7 +12,7 @@ Output: 256 x 1 bitmaps
 > ./test
 <img width="400" alt="Screenshot 2026-11-25 at 6 09 15 PM" src="https://github.com/user-attachments/assets/01d03fdc-9d2f-417c-9d79-410c27f604d4" />
    
-## RGBInputs 
+## RGBInputs - Baseline 
 1. Generates a raw binary from (0,0,0) -> (25,25,25); input look up table.
 2. Reads a raw binary destination look up table.
 3. Loads a specified bitmap for image processing.
@@ -25,6 +25,7 @@ Output: processed.bmp
 <img width="400" alt="Screenshot 2026-11-15 at 6 11 43 PM" src="https://github.com/user-attachments/assets/18fca256-2c46-45fd-9bcc-7e1fd498622b" />
 
 ## UnifiedMem 
+Next best thing to exercising GMAC (recommend library).
 Clone of RGBInputs project with use of UnifiedMemory
 Changed bitmap load into ReadBmpInfo(), ReadBmp() 
 
