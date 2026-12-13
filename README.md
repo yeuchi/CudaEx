@@ -2,7 +2,7 @@
 Course: Applied Parallel Programming, University of Minnesota \
 Instructor: Prof. John Sartori (jsartori@umn.edu) \
 Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
-Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu)
+Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu) \
 Computer: GPU Lab - server 01 with GeForce 1080
 
 
