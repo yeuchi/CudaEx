@@ -4,6 +4,10 @@
 
 #include "network_configuration.h"
 #include "dataset_logic_gate.h"
+/*
+ * Reference: https://github.com/geromidg/backpropagation_cuda
+ * This project is a modified version of geromidg bpn
+ */
 
 static void create_dataset(float**& dataset_input, float**& dataset_output);
 static void delete_dataset(float**& dataset_input, float**& dataset_output);

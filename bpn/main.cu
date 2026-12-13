@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include "support.h"
 
+/*
+ * Reference: C++ Neural Netowrks and Fuzzy Logic by Valluru Rao 1st edition 1993 ISBN 1-55828-298-x
+ */
 void deviceTrain(unsigned char* input,              // [in] array of inputs of RGB triplets
                  float *input_layer_weights, 
                  float *hidden_layer_neurons,

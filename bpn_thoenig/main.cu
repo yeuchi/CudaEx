@@ -1,7 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
+/*
+ * Neural network
+ * https://github.com/ThoenigAdrian/NeuralNetworksCudaTutorial/tree/main
+ *
+ * Youtube on BPN
+ * https://www.youtube.com/watch?v=mzTBlIXKV5E
+ *
+ */
 __global__ void feed_forward_and_backprop(float *weight_matrix, float *biases, float *z_values, float *activation_values, int* shape, int shape_length, int* gradients_offset_table, float* gradients, float* gradients_weights, float* target,
 	int* activation_offset_table, int* wm_offset_table)
 {
