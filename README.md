@@ -35,7 +35,7 @@ Output: processed.bmp
 <img width="400"  alt="Screenshot 2026-11-25 at 6 06 45 PM" src="https://github.com/user-attachments/assets/5cacaf96-1736-417f-a4d6-6e0120a128a6" />
 
 ## PinnedMem
-Clone of RGBInputs project with use of PinnedMem
+Clone of RGBInputs project with use of PinnedMem \
 Changed bitmap load into ReadBmpInfo(), ReadBmp()
 
 Input: any 24bpp bitmap image not compressed (example provided) \
@@ -68,8 +68,8 @@ xor example code exercise. \
 <img width="348" height="101" alt="Screenshot 2026-11-29 at 5 11 21 PM" src="https://github.com/user-attachments/assets/531c2e46-8cad-4311-8f3e-72e6d65b46c1" />
 
 ## BPN-main 
-Original Back propagation neural network (1 hidden layer) for color mapping from 1996.
-It was written to run on a CPU. 
+Original Back propagation neural network (1 hidden layer) for color mapping from 1996. \
+It was written to run on a CPU.  \
 Training generally took 4+ hours.
 
 ## BPN 
