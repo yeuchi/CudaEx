@@ -70,12 +70,6 @@ This is the most promising result.
 > ./bpn 
 <img width="572" height="200" alt="Screenshot 2026-12-13 at 6 28 45 PM" src="https://github.com/user-attachments/assets/b1a11997-9b88-41a9-a865-e31b09072327" />
 
-
-## BPN-main 
-Original Back propagation neural network (1 hidden layer) for color mapping from 1996. \
-It was written to run on a CPU.  \
-Training generally took 4+ hours.
-
 ## BPN 
 Reviving BPN-main code in attempt to use CUDA GPU. \
 To train, use below command
