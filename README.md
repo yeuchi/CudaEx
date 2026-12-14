@@ -2,7 +2,8 @@
 Course: Applied Parallel Programming, University of Minnesota \
 Instructor: Prof. John Sartori (jsartori@umn.edu) \
 Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
-Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu)
+Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu) \
+Computer: GPU Lab - server 01 with GeForce 1080
 
 
 ## Test 
@@ -12,7 +13,7 @@ Output: 256 x 1 bitmaps
 > ./test
 <img width="400" alt="Screenshot 2026-11-25 at 6 09 15 PM" src="https://github.com/user-attachments/assets/01d03fdc-9d2f-417c-9d79-410c27f604d4" />
    
-## RGBInputs 
+## RGBInputs - Baseline 
 1. Generates a raw binary from (0,0,0) -> (25,25,25); input look up table.
 2. Reads a raw binary destination look up table.
 3. Loads a specified bitmap for image processing.
@@ -25,7 +26,8 @@ Output: processed.bmp
 <img width="400" alt="Screenshot 2026-11-15 at 6 11 43 PM" src="https://github.com/user-attachments/assets/18fca256-2c46-45fd-9bcc-7e1fd498622b" />
 
 ## UnifiedMem 
-Clone of RGBInputs project with use of UnifiedMemory
+Next best thing to exercising GMAC (recommend library). \
+Clone of RGBInputs project with use of UnifiedMemory \
 Changed bitmap load into ReadBmpInfo(), ReadBmp() 
 
 Input: any 24bpp bitmap image not compressed (example provided) \
@@ -34,7 +36,7 @@ Output: processed.bmp
 <img width="400"  alt="Screenshot 2026-11-25 at 6 06 45 PM" src="https://github.com/user-attachments/assets/5cacaf96-1736-417f-a4d6-6e0120a128a6" />
 
 ## PinnedMem
-Clone of RGBInputs project with use of PinnedMem
+Clone of RGBInputs project with use of PinnedMem \
 Changed bitmap load into ReadBmpInfo(), ReadBmp()
 
 Input: any 24bpp bitmap image not compressed (example provided) \
@@ -63,12 +65,15 @@ Improved accuracy with less nodes ? \
 
 ## BPN_xor
 xor example code exercise. \
+Edited to support 3 inputs and 3 output \
+This is the most promising result.
 > ./bpn 
-<img width="348" height="101" alt="Screenshot 2026-11-29 at 5 11 21 PM" src="https://github.com/user-attachments/assets/531c2e46-8cad-4311-8f3e-72e6d65b46c1" />
+<img width="572" height="200" alt="Screenshot 2026-12-13 at 6 28 45 PM" src="https://github.com/user-attachments/assets/b1a11997-9b88-41a9-a865-e31b09072327" />
+
 
 ## BPN-main 
-Original Back propagation neural network (1 hidden layer) for color mapping from 1996.
-It was written to run on a CPU. 
+Original Back propagation neural network (1 hidden layer) for color mapping from 1996. \
+It was written to run on a CPU.  \
 Training generally took 4+ hours.
 
 ## BPN 
