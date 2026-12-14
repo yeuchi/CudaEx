@@ -71,7 +71,7 @@ This is the most promising result.
 <img width="572" height="200" alt="Screenshot 2026-12-13 at 6 28 45 PM" src="https://github.com/user-attachments/assets/b1a11997-9b88-41a9-a865-e31b09072327" />
 
 ## BPN 
-Reviving BPN-main code in attempt to use CUDA GPU. \
+Reviving BPN-main code for CPU. \
 To train, use below command
 > ./bpn
 <img width="479" height="330" alt="Screenshot 2026-12-12 at 3 49 21 PM" src="https://github.com/user-attachments/assets/e755a537-189a-4019-b23a-944e6ca3c304" />
