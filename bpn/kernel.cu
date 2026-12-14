@@ -99,10 +99,10 @@ void deviceRun  (unsigned char* input,              // [in] array of inputs of R
 							output_layer_weights,
 							output,
 							i);
-			if(i%100<ranged_num){
-				printf("input r:%.0f g:%.0f g:%.0f \n", (float)input[i], (float)input[i+1],(float)input[i+2]);
-				printf("output r:%.0f g:%.0f g:%.0f \n", (float)output[i], (float)output[i+1],(float)output[i+2]);
-			}
+			// if(i%100<ranged_num){
+			// 	printf("input r:%.0f g:%.0f g:%.0f \n", (float)input[i], (float)input[i+1],(float)input[i+2]);
+			// 	printf("output r:%.0f g:%.0f g:%.0f \n", (float)output[i], (float)output[i+1],(float)output[i+2]);
+			// }
 			ranged_num = (rand() % (max - min + 1)) + min;
 		}
 	}
@@ -156,15 +156,15 @@ void deviceTrain(unsigned char* input,              // [in] array of inputs of R
 					input_errors,
 					output_errors);
 		
-		if(i%100>ranged_num){
-			double r = absol((double)output[index] - (double)expected[index]) / 255.0;			
-			double g = absol((double)output[index+1] - (double)expected[index+1]) / 255.0;			
-			double b = absol((double)output[index+2] - (double)expected[index+2]) / 255.0;			
-			printf("Error index: %d r: %.2f %% g: %.2f %% b: %.2f %% mean: %.2f %%\n", i, r*100.0, g*100.0, b*100.0, (r+g+b)/3.0*100.0);
-			printf("r out: %f expected: %f input: %f\n", (float)output[index], (float)expected[index], (float)input[index]);
-			printf("g out: %f expected: %f input: %f\n", (float)output[index+1], (float)expected[index+1], (float)input[index+1]);
-			printf("b out: %f expected: %f input: %f\n", (float)output[index+2], (float)expected[index+2], (float)input[index+2]);
-		}
+		// if(i%100>ranged_num){
+		// 	double r = absol((double)output[index] - (double)expected[index]) / 255.0;			
+		// 	double g = absol((double)output[index+1] - (double)expected[index+1]) / 255.0;			
+		// 	double b = absol((double)output[index+2] - (double)expected[index+2]) / 255.0;			
+		// 	printf("Error index: %d r: %.2f %% g: %.2f %% b: %.2f %% mean: %.2f %%\n", i, r*100.0, g*100.0, b*100.0, (r+g+b)/3.0*100.0);
+		// 	printf("r out: %f expected: %f input: %f\n", (float)output[index], (float)expected[index], (float)input[index]);
+		// 	printf("g out: %f expected: %f input: %f\n", (float)output[index+1], (float)expected[index+1], (float)input[index+1]);
+		// 	printf("b out: %f expected: %f input: %f\n", (float)output[index+2], (float)expected[index+2], (float)input[index+2]);
+		// }
 		ranged_num = (rand() % (max - min + 1)) + min;
 	}
 

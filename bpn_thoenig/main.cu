@@ -9,8 +9,18 @@
  * https://www.youtube.com/watch?v=mzTBlIXKV5E
  *
  */
-__global__ void feed_forward_and_backprop(float *weight_matrix, float *biases, float *z_values, float *activation_values, int* shape, int shape_length, int* gradients_offset_table, float* gradients, float* gradients_weights, float* target,
-	int* activation_offset_table, int* wm_offset_table)
+__global__ void feed_forward_and_backprop(float *weight_matrix, 
+											float *biases, 
+											float *z_values, 
+											float *activation_values, 
+											int* shape, 
+											int shape_length, 
+											int* gradients_offset_table, 
+											float* gradients, 
+											float* gradients_weights, 
+											float* target,
+											int* activation_offset_table, 
+											int* wm_offset_table)
 {
 	int id = threadIdx.x;
 

@@ -1,5 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/time.h>
+#include <stdint.h>
+
+typedef struct {
+    struct timeval startTime;
+    struct timeval endTime;
+} Timer;
 
 /*
  * Example xor_backprop.cu
@@ -13,6 +20,19 @@
             exit(EXIT_FAILURE);                                                \
         }                                                                      \
     } while (0)
+
+void startTime(Timer* timer) {
+    gettimeofday(&(timer->startTime), NULL);
+}
+
+void stopTime(Timer* timer) {
+    gettimeofday(&(timer->endTime), NULL);
+}
+
+float elapsedTime(Timer timer) {
+    return ((float) ((timer.endTime.tv_sec - timer.startTime.tv_sec) \
+                + (timer.endTime.tv_usec - timer.startTime.tv_usec)/1.0e6));
+}
 
 // Device activation helpers
 __device__ float sigmoid(float x) {
@@ -122,29 +142,41 @@ __global__ void update_biases(const float* __restrict__ dZ,
 
 int main (int argc, char *argv[])
 {
+    Timer timer;
+    printf("Start...\n"); 
+    startTime(&timer);
+
     // Network dimensions: 2 -> 4 -> 1 (Batch size = 4)
     const int B = 4;
-    const int IN = 2;
+    const int IN = 3;
     const int HID = 4;
-    const int OUT = 1;
+    const int OUT = 3;
     const float lr = 1.0f;
     const int epochs = 5000;
 
     // Host XOR dataset
     float h_X[B * IN] = {
-        0.0f, 0.0f,
-        0.0f, 1.0f,
-        1.0f, 0.0f,
-        1.0f, 1.0f
+        0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 1.0f, 1.0f
     };
-    float h_Y[B * OUT] = {0.0f, 1.0f, 1.0f, 0.0f};
+    float h_Y[B * OUT] = {
+        0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        1.0f, 0.0f, 0.0f,
+        1.0f, 1.0f, 1.0f
+    };
 
     // Host weights & biases (initialized deterministically for reproducibility)
     float h_W1[IN * HID]  = { 0.5f, -0.4f,  0.3f, -0.2f,
+                            -0.3f,  0.6f, -0.5f,  0.4f,
                             -0.3f,  0.6f, -0.5f,  0.4f};
     float h_b1[HID]       = { 0.0f,  0.0f,  0.0f,  0.0f};
-    float h_W2[HID * OUT] = { 0.4f, -0.5f,  0.6f, -0.3f};
-    float h_b2[OUT]       = { 0.0f};
+    float h_W2[HID * OUT] = { 0.5f, -0.4f,  0.3f, -0.2f,
+                            -0.3f,  0.6f, -0.5f,  0.4f,
+                            -0.3f,  0.6f, -0.5f,  0.4f};
+    float h_b2[OUT]       = { 0.0f, 0.0f, 0.0f};
 
     // Device allocations
     float *d_X, *d_Y, *d_W1, *d_b1, *d_A1, *d_W2, *d_b2, *d_A2, *d_dZ1, *d_dZ2;
@@ -199,8 +231,8 @@ int main (int argc, char *argv[])
 
     printf("XOR Predictions after %d epochs:\n", epochs);
     for (int i = 0; i < B; ++i) {
-        printf("Input: [%.0f, %.0f] -> Target: %.0f | Predicted: %.4f\n",
-               h_X[i * 2], h_X[i * 2 + 1], h_Y[i], h_out[i]);
+        printf("Input: [%.0f, %.0f, %.0f] -> Target: %.0f %.0f %.0f | Predicted: %.4f  %.4f %.4f\n",
+               h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], h_Y[i*OUT], h_Y[i*OUT+1], h_Y[i*OUT+2], h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
     }
 
     // Cleanup
@@ -209,6 +241,7 @@ int main (int argc, char *argv[])
     cudaFree(d_W2); cudaFree(d_b2); cudaFree(d_A2);
     cudaFree(d_dZ1); cudaFree(d_dZ2);
 
+    stopTime(&timer); printf("Elapsed time: %f s\n", elapsedTime(timer));
     return 0;
 }
 
