@@ -140,6 +140,18 @@ __global__ void update_biases(const float* __restrict__ dZ,
     }
 }
 
+float requant(float value) {
+    if (value < 0) {
+        return 0;
+    }
+    else if (value > 1) {
+        return 1;
+    }
+    else {
+        return value;
+    }
+}
+
 int main (int argc, char *argv[])
 {
     Timer timer;
@@ -147,7 +159,7 @@ int main (int argc, char *argv[])
     startTime(&timer);
 
     // Network dimensions: 2 -> 4 -> 1 (Batch size = 4)
-    const int B = 4;
+    const int B = 10;
     const int IN = 3;
     const int HID = 4;
     const int OUT = 3;
@@ -155,18 +167,30 @@ int main (int argc, char *argv[])
     const int epochs = 5000;
 
     // Host XOR dataset
-    float h_X[B * IN] = {
-        0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f,
-        1.0f, 0.0f, 0.0f,
-        1.0f, 1.0f, 1.0f
-    };
-    float h_Y[B * OUT] = {
-        0.0f, 0.0f, 0.0f,
-        0.0f, 1.0f, 0.0f,
-        1.0f, 0.0f, 0.0f,
-        1.0f, 1.0f, 1.0f
-    };
+    // float h_X[B * IN] = {
+    //     0.0f, 0.0f, 0.0f,
+    //     0.0f, 1.0f, 0.0f,
+    //     1.0f, 0.0f, 0.0f,
+    //     1.0f, 1.0f, 1.0f
+    // };
+    // float h_Y[B * OUT] = {
+    //     0.0f, 0.0f, 0.0f,
+    //     0.0f, 1.0f, 0.0f,
+    //     1.0f, 0.0f, 0.0f,
+    //     1.0f, 1.0f, 1.0f
+    // };
+
+    float *h_X = (float*)malloc(sizeof(float)*B * IN);
+    float *h_Y = (float*)malloc(sizeof(float)*B * OUT);
+	srand ((unsigned) time (NULL));								// seed for random #
+
+    for (int a = 0; a < B; a ++)
+	{
+        float r = (float)(rand() % 10) / 10.0;
+		h_X[a*IN] = h_Y[a*OUT] = requant(r);
+		h_X[a*IN+1] = h_Y[a*OUT+1] = requant(r * .3);
+		h_X[a*IN+2] = h_Y[a*OUT+2] = requant(r * .2);
+	}
 
     // Host weights & biases (initialized deterministically for reproducibility)
     float h_W1[IN * HID]  = { 0.5f, -0.4f,  0.3f, -0.2f,
@@ -231,7 +255,7 @@ int main (int argc, char *argv[])
 
     printf("XOR Predictions after %d epochs:\n", epochs);
     for (int i = 0; i < B; ++i) {
-        printf("Input: [%.0f, %.0f, %.0f] -> Target: %.0f %.0f %.0f | Predicted: %.4f  %.4f %.4f\n",
+        printf("Input: [%.4f  %.4f %.4f] -> Target: %.4f  %.4f %.4f | Predicted: %.4f  %.4f %.4f\n",
                h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], h_Y[i*OUT], h_Y[i*OUT+1], h_Y[i*OUT+2], h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
     }
 
