@@ -5,6 +5,10 @@ Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
 Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu) \
 Computer: GPU Lab - server 01 with GeForce 1080
 
+## Build Instructions
+1. Navigate to project directory (RGBInputs, UnifiedMem, DoubleBuf, PinnedMem)
+2. Enter 'make' into console
+3. Use console command examples in each main.cu file in the main function
 
 ## Test 
 Generates bitmap test images: R, G, B, Gray 256 x 1
