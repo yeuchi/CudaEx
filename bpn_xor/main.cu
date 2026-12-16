@@ -1,12 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/time.h>
-#include <stdint.h>
-
-typedef struct {
-    struct timeval startTime;
-    struct timeval endTime;
-} Timer;
+#include "support.h"
 
 /*
  * Example xor_backprop.cu
@@ -21,19 +15,6 @@ typedef struct {
         }                                                                      \
     } while (0)
 
-void startTime(Timer* timer) {
-    gettimeofday(&(timer->startTime), NULL);
-}
-
-void stopTime(Timer* timer) {
-    gettimeofday(&(timer->endTime), NULL);
-}
-
-float elapsedTime(Timer timer) {
-    return ((float) ((timer.endTime.tv_sec - timer.startTime.tv_sec) \
-                + (timer.endTime.tv_usec - timer.startTime.tv_usec)/1.0e6));
-}
-
 // Device activation helpers
 __device__ float sigmoid(float x) {
     return 1.0f / (1.0f + expf(-x));
@@ -45,13 +26,18 @@ __device__ float sigmoid_derivative(float activated_x) {
 
 // ---------------------------------------------------------------------------
 // 1. FORWARD PASS: Z = X * W + b, A = sigmoid(Z)
-//    X: [B, In], W: [In, Out], b: [Out], A: [B, Out]
+//    X: [B, In], 
+//    W: [In, Out], 
+//    b: [Out], 
+//    A: [B, Out]
 // ---------------------------------------------------------------------------
-__global__ void forward_linear_sigmoid(const float* __restrict__ X,
-                                       const float* __restrict__ W,
-                                       const float* __restrict__ b,
-                                       float* __restrict__ A,
-                                       int B, int In, int Out) {
+__global__ void forward_linear_sigmoid(const float* __restrict__ X,     // inputs
+                                       const float* __restrict__ W,     // weights  
+                                       const float* __restrict__ b,     // hidden layer 4
+                                       float* __restrict__ A,           // output
+                                       int B,       // number of inputs 10
+                                       int In,      // input size 3
+                                       int Out) {   // output size 3
     int col = blockIdx.x * blockDim.x + threadIdx.x; // Neuron index (Out)
     int row = blockIdx.y * blockDim.y + threadIdx.y; // Sample index (B)
 
@@ -155,41 +141,41 @@ float requant(float value) {
 int main (int argc, char *argv[])
 {
     Timer timer;
-    printf("Start...\n"); 
+    printf("Train...\n"); 
     startTime(&timer);
 
     // Network dimensions: 2 -> 4 -> 1 (Batch size = 4)
-    const int B = 10;
+    const int STEP = 5;
+    const int B = STEP * STEP * STEP;
     const int IN = 3;
     const int HID = 4;
     const int OUT = 3;
     const float lr = 1.0f;
     const int epochs = 5000;
 
-    // Host XOR dataset
-    // float h_X[B * IN] = {
-    //     0.0f, 0.0f, 0.0f,
-    //     0.0f, 1.0f, 0.0f,
-    //     1.0f, 0.0f, 0.0f,
-    //     1.0f, 1.0f, 1.0f
-    // };
-    // float h_Y[B * OUT] = {
-    //     0.0f, 0.0f, 0.0f,
-    //     0.0f, 1.0f, 0.0f,
-    //     1.0f, 0.0f, 0.0f,
-    //     1.0f, 1.0f, 1.0f
-    // };
-
+    // training set -> input
     float *h_X = (float*)malloc(sizeof(float)*B * IN);
+
+    // training set -> expected output
     float *h_Y = (float*)malloc(sizeof(float)*B * OUT);
 	srand ((unsigned) time (NULL));								// seed for random #
 
-    for (int a = 0; a < B; a ++)
+    // initial identity volume of RGB grid data
+    int i = 0;
+    for (int r = 0; r < STEP; r ++)
 	{
-        float r = (float)(rand() % 10) / 10.0;
-		h_X[a*IN] = h_Y[a*OUT] = requant(r);
-		h_X[a*IN+1] = h_Y[a*OUT+1] = requant(r * .3);
-		h_X[a*IN+2] = h_Y[a*OUT+2] = requant(r * .2);
+        for (int g = 0; g < STEP; g ++)
+        {
+            for (int b = 0; b < STEP; b ++)
+            {
+                h_X[i] = h_Y[i] = (float)r/(float)STEP;
+                i++;
+                h_X[i] = h_Y[i] = (float)g/(float)STEP;
+                i++;
+                h_X[i] = h_Y[i] = (float)b/(float)STEP;
+                i++;
+            }
+        }
 	}
 
     // Host weights & biases (initialized deterministically for reproducibility)
@@ -255,15 +241,32 @@ int main (int argc, char *argv[])
 
     printf("XOR Predictions after %d epochs:\n", epochs);
     for (int i = 0; i < B; ++i) {
-        printf("Input: [%.4f  %.4f %.4f] -> Target: %.4f  %.4f %.4f | Predicted: %.4f  %.4f %.4f\n",
-               h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], h_Y[i*OUT], h_Y[i*OUT+1], h_Y[i*OUT+2], h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
+        float error = (abs(h_X[i * IN] - h_out[i*OUT]) + abs(h_X[i * IN+1] - h_out[i*OUT+1]) + abs(h_X[i * IN+2] - h_out[i*OUT+2]))/3.0*100.0;
+        printf("Input: [%.4f  %.4f %.4f] -> Error: %.4f %% | Predicted: %.4f  %.4f %.4f\n",
+               h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], error, h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
+
+        // printf("Input: [%.4f  %.4f %.4f] -> Target: %.4f  %.4f %.4f | Predicted: %.4f  %.4f %.4f\n",
+        //        h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], h_Y[i*OUT], h_Y[i*OUT+1], h_Y[i*OUT+2], h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
     }
+    stopTime(&timer); printf("Train time: %f s\n", elapsedTime(timer));
+
+    printf("Process Image...\n"); 
+    startTime(&timer);
+
+    int width, height, rowSize;
+    unsigned char *input = readBmp(&width, &height, &rowSize, argv[1]);
+    unsigned char *output = (unsigned char*)malloc(height*rowSize);
+
+    writeBmp("processed.bmp", output, width, height, rowSize);
 
     // Cleanup
     cudaFree(d_X);  cudaFree(d_Y);
     cudaFree(d_W1); cudaFree(d_b1); cudaFree(d_A1);
     cudaFree(d_W2); cudaFree(d_b2); cudaFree(d_A2);
     cudaFree(d_dZ1); cudaFree(d_dZ2);
+
+    cudaFree(input);
+    cudaFree(output);
 
     stopTime(&timer); printf("Elapsed time: %f s\n", elapsedTime(timer));
     return 0;
