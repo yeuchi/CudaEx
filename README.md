@@ -68,7 +68,7 @@ Changed bitmap load into ReadBmpInfo(), ReadBmp() \
 
 Input: any 24bpp bitmap image not compressed (example provided) \
 Output: processed.bmp
-> ./doublebuf large_sky.bmp 1920x1280 (7.3MB) \
+> ./doublebuf large_sky.bmp  
 <img width="461" height="752" alt="Screenshot 2026-11-28 at 5 27 04 PM" src="https://github.com/user-attachments/assets/4225bdb5-6c36-4d97-a1c1-ff4e49f1208d" />
 
 ## BPN_xor
