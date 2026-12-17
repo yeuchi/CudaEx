@@ -72,7 +72,7 @@ Output: processed.bmp
 <img width="461" height="752" alt="Screenshot 2026-11-28 at 5 27 04 PM" src="https://github.com/user-attachments/assets/4225bdb5-6c36-4d97-a1c1-ff4e49f1208d" />
 
 ## BPN_xor
-Edited to support 3 inputs and 3 output 
+Baseline GPU edited to support 3 inputs and 3 output (hidden layer 4) 
 > ./bpn maxres.bmp
 <img width="637" height="712" alt="Screenshot 2026-12-16 at 7 35 40 PM" src="https://github.com/user-attachments/assets/587795c8-a238-4594-bf36-2acab8c1424d" />
 
