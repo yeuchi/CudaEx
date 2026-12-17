@@ -82,11 +82,15 @@ Improved accuracy with less nodes ? \
 <img width="243" height="132" alt="Screenshot 2026-11-27 at 6 49 07 PM" src="https://github.com/user-attachments/assets/b4d72ae1-74e5-42ba-bcd0-12e00a073aed" />
 
 ## BPN_xor
-xor example code exercise. \
 Edited to support 3 inputs and 3 output \
-This is the most promising result.
-> ./bpn 
-<img width="885" height="241" alt="Screenshot 2026-12-14 at 7 02 17 PM" src="https://github.com/user-attachments/assets/718b3b1c-ee75-4a6f-8fe6-36e7b9ca9cdf" />
+> ./bpn maxres.bmp
+<img width="637" height="712" alt="Screenshot 2026-12-16 at 7 35 40 PM" src="https://github.com/user-attachments/assets/587795c8-a238-4594-bf36-2acab8c1424d" />
+
+<img width="606" height="808" alt="Screenshot 2026-12-16 at 7 35 51 PM" src="https://github.com/user-attachments/assets/d6c3e2de-fe3d-4e34-87bb-0c09f06af2a3" />
+
+Processed.bmp \
+<img width="400" alt="Screenshot 2026-12-16 at 7 35 51 PM" src="https://github.com/user-attachments/files/36475122/processed.bmp"/>
+
 
 ## BPN 
 Reviving BPN-main code for CPU. \
