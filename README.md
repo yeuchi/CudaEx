@@ -71,18 +71,8 @@ Output: processed.bmp
 > ./doublebuf large_sky.bmp 1920x1280 (7.3MB) \
 <img width="461" height="752" alt="Screenshot 2026-11-28 at 5 27 04 PM" src="https://github.com/user-attachments/assets/4225bdb5-6c36-4d97-a1c1-ff4e49f1208d" />
 
-## Parallel BPN by geromidg
-Modified project to serve our configuration (RGB) \
-Improved accuracy with less nodes ? \
-
-#define NETWORK_CONFIGURATION {3, 1000, 3} \
-<img width="574" height="252" alt="Screenshot 2026-11-27 at 6 56 37 PM" src="https://github.com/user-attachments/assets/c9584848-5b4e-4bf0-89ee-464e77d3800d" />
-
-#define NETWORK_CONFIGURATION {3, 600, 3} \
-<img width="243" height="132" alt="Screenshot 2026-11-27 at 6 49 07 PM" src="https://github.com/user-attachments/assets/b4d72ae1-74e5-42ba-bcd0-12e00a073aed" />
-
 ## BPN_xor
-Edited to support 3 inputs and 3 output \
+Edited to support 3 inputs and 3 output 
 > ./bpn maxres.bmp
 <img width="637" height="712" alt="Screenshot 2026-12-16 at 7 35 40 PM" src="https://github.com/user-attachments/assets/587795c8-a238-4594-bf36-2acab8c1424d" />
 
