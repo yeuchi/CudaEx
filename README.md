@@ -2,32 +2,46 @@
 Course: Applied Parallel Programming, University of Minnesota \
 Instructor: Prof. John Sartori (jsartori@umn.edu) \
 Teaching Assistant: Tonushree Dutta (dutta085@umn.edu) \
-Team Members: Amber Deslauriers, Miles Olson, Chi Yeung (yeun0007@umn.edu) \
+Team Members: Amber Deslauriers, Miles Olson (ols00122@umn.edu), Chi Yeung (yeun0007@umn.edu) \
 Computer: GPU Lab - server 21 with GeForce 1080 and C++
 
 ## Build Instructions
 1. Navigate to project directory (RGBInputs, UnifiedMem, DoubleBuf, PinnedMem)
 2. Enter 'make' into console
-3. Use console command examples in each main.cu file in the main function
+3. Use console command examples in each main function or in sections in README
 
+## Directory Structure
+CudaEx
+├───bpn
+├───bpn_geromidg
+│   └───src
+├───bpn_thoenig
+│   └───.vscode
+├───bpn_xor
+├───color_conversion
+├───DoubleBuf        - Double Buffering
+├───icc_parser
+├───icc_profiles
+├───input_images
+├───output_images
+├───PinnedMem        - Pinned Memory
+├───RGBInputs        - Baseline
+├───Test
+├───third_party
+│   └───Little-CMS-master
+└───UnifiedMem       - Unified Memory
 ## Test 
 Generates bitmap test images: R, G, B, Gray 256 x 1
 
 Output: 256 x 1 bitmaps 
 > ./test
 <img width="400" alt="Screenshot 2026-11-25 at 6 09 15 PM" src="https://github.com/user-attachments/assets/01d03fdc-9d2f-417c-9d79-410c27f604d4" />
-   
-## RGBInputs - Baseline 
-1. Generates a raw binary from (0,0,0) -> (25,25,25); input look up table.
-2. Reads a raw binary destination look up table.
-3. Loads a specified bitmap for image processing.
-4. Invoke GPU device function, call kernel.
-5. Save bitmap to file as 'processed.bmp'
 
-Input: any 24bpp bitmap image not compressed (example provided) \
-Output: processed.bmp
-> ./rgb snail.bmp
-<img width="400" alt="Screenshot 2026-11-15 at 6 11 43 PM" src="https://github.com/user-attachments/assets/18fca256-2c46-45fd-9bcc-7e1fd498622b" />
+## RGBInputs - Baseline 
+The baseline implementation that is compared against by the other implementations.
+
+> ./rgb --all ../icc_profiles/sRGB-elle-V4-srgbtrc.icc ../icc_profiles/ClayRGB-elle-V4-g22.icc | grep '^BENCH' | cut -f2- | tee baseline_rgb_results.tsv
+> ./rgb --all ../icc_profiles/sRGB-elle-V4-srgbtrc.icc ../icc_profiles/APTEC_Offset_Coated_LinearCTV_2025.icc | grep '^BENCH' | cut -f2- | tee baseline_cmyk_results.tsv
 
 ## UnifiedMem 
 Next best thing to exercising GMAC (recommend library). \
