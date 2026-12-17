@@ -178,6 +178,13 @@ __global__ void update_biases(const float* __restrict__ dZ,
 
 int main (int argc, char *argv[])
 {
+    if(argc != 2)
+    {
+        printf("Usage: %s maxres.bmp \n",
+               argv[0]);
+        return 1;
+    }
+
     Timer timer;
     printf("Train...\n"); 
     startTime(&timer);
