@@ -24,6 +24,18 @@ __device__ float sigmoid_derivative(float activated_x) {
     return activated_x * (1.0f - activated_x);
 }
 
+__device__ float requant(float value) {
+    if(value < 0) {
+        return 0;
+    }
+    else if (value > 1) {
+        return 1;
+    }
+    else {
+        return value;
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 1. FORWARD PASS: Z = X * W + b, A = sigmoid(Z)
 //    X: [B, In], 
@@ -47,6 +59,44 @@ __global__ void forward_linear_sigmoid(const float* __restrict__ X,     // input
             sum += X[row * In + k] * W[k * Out + col];
         }
         A[row * Out + col] = sigmoid(sum);
+    }
+}
+
+__global__ void forward_kernel_step1( unsigned char * input,
+                                const float* __restrict__ weights,     // weights  
+                                const float* __restrict__ hidden,     // hidden layer 4
+                                float* __restrict__ A,           // output
+                                int INPUT_SIZE,      // input size 3
+                                int OUTPUT_SIZE,    // output size 3
+                                int input_size) {   
+    int col = blockIdx.x * blockDim.x + threadIdx.x; // Neuron index (OUTPUT_SIZE)
+    int row = blockIdx.y * blockDim.y + threadIdx.y; // Sample index (PIXEL_COUNT)
+
+    if (row * INPUT_SIZE < (input_size-3) && col < OUTPUT_SIZE) {
+        float sum = hidden[col];
+        for (int k = 0; k < INPUT_SIZE; ++k) {
+            sum += (float)input[row * INPUT_SIZE + k]/255.0 * weights[k * OUTPUT_SIZE + col];
+        }
+        A[row * OUTPUT_SIZE + col] = sigmoid(sum);
+    }
+}
+
+__global__ void forward_kernel_step2( float* __restrict__ input,
+                                const float* __restrict__ weights,     // weights  
+                                const float* __restrict__ hidden,     // hidden layer 4
+                                unsigned char *  output,           // output
+                                int INPUT_SIZE,      // input size 3
+                                int OUTPUT_SIZE,    // output size 3
+                                int input_size) {   
+    int col = blockIdx.x * blockDim.x + threadIdx.x; // Neuron index (OUTPUT_SIZE)
+    int row = blockIdx.y * blockDim.y + threadIdx.y; // Sample index (PIXEL_COUNT)
+
+    if (row * INPUT_SIZE < (input_size*4/3) && col < OUTPUT_SIZE) {
+        float sum = hidden[col];
+        for (int k = 0; k < INPUT_SIZE; ++k) {
+            sum += input[row * INPUT_SIZE + k]* weights[k * OUTPUT_SIZE + col];
+        }
+        output[row * OUTPUT_SIZE + col] = (unsigned char)(requant(sigmoid(sum))*255.0);
     }
 }
 
@@ -124,19 +174,7 @@ __global__ void update_biases(const float* __restrict__ dZ,
         }
         b[col] -= lr * (grad / static_cast<float>(B));
     }
-}
-
-float requant(float value) {
-    if (value < 0) {
-        return 0;
-    }
-    else if (value > 1) {
-        return 1;
-    }
-    else {
-        return value;
-    }
-}
+                              }
 
 int main (int argc, char *argv[])
 {
@@ -248,6 +286,11 @@ int main (int argc, char *argv[])
         // printf("Input: [%.4f  %.4f %.4f] -> Target: %.4f  %.4f %.4f | Predicted: %.4f  %.4f %.4f\n",
         //        h_X[i * IN], h_X[i * IN + 1], h_X[i * IN + 2], h_Y[i*OUT], h_Y[i*OUT+1], h_Y[i*OUT+2], h_out[i*OUT], h_out[i*OUT+1], h_out[i*OUT+2]);
     }
+
+    cudaFree(d_X);
+    cudaFree(d_A1);
+    cudaFree(d_A2);
+
     stopTime(&timer); printf("Train time: %f s\n", elapsedTime(timer));
 
     printf("Process Image...\n"); 
@@ -257,12 +300,45 @@ int main (int argc, char *argv[])
     unsigned char *input = readBmp(&width, &height, &rowSize, argv[1]);
     unsigned char *output = (unsigned char*)malloc(height*rowSize);
 
+    // Read GPU capability ----------------------------------------------
+
+    int deviceId = 0; // Check the first GPU
+    cudaDeviceProp prop;
+    
+    // Fetch device properties
+    cudaError_t status = cudaGetDeviceProperties(&prop, deviceId);
+
+    int maxThreadsPerBlock = prop.maxThreadsPerBlock;
+    int maxThreadsPerMultiProcessor = prop.maxThreadsPerMultiProcessor;
+    int maxGridSize = prop.maxGridSize[0];
+
+    unsigned char *d_input, *d_output;
+
+    CUDA_CHECK(cudaMalloc(&d_input,   height*rowSize));
+    CUDA_CHECK(cudaMalloc(&d_A1,  height*rowSize * 4/3 * sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&d_output,  height*rowSize));
+
+    CUDA_CHECK(cudaMemcpy(d_input,  input,  height*rowSize,   cudaMemcpyHostToDevice));
+
+    /*
+     * TODO inject dimensions 
+    */
+    dim3 block(16, 16);
+    dim3 grid((HID + 15) / 16, (rowSize/3*height + 15) / 16);
+    forward_kernel_step1<<<grid, block>>>(d_input, d_W1, d_b1, d_A1, IN, HID, rowSize* height);
+    forward_kernel_step2<<<grid, block>>>(d_A1, d_W2, d_b2, d_output, HID, OUT,  rowSize* height);
+
+    CUDA_CHECK(cudaMemcpy(output, d_output, height*rowSize, cudaMemcpyDeviceToHost));
+
     writeBmp("processed.bmp", output, width, height, rowSize);
 
     // Cleanup
-    cudaFree(d_X);  cudaFree(d_Y);
+    cudaFree(d_input);  
+    cudaFree(d_Y);
+
     cudaFree(d_W1); cudaFree(d_b1); cudaFree(d_A1);
-    cudaFree(d_W2); cudaFree(d_b2); cudaFree(d_A2);
+    cudaFree(d_output);
+    cudaFree(d_W2); cudaFree(d_b2); 
     cudaFree(d_dZ1); cudaFree(d_dZ2);
 
     cudaFree(input);
