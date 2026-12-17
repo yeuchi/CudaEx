@@ -88,8 +88,8 @@ Edited to support 3 inputs and 3 output \
 
 <img width="606" height="808" alt="Screenshot 2026-12-16 at 7 35 51 PM" src="https://github.com/user-attachments/assets/d6c3e2de-fe3d-4e34-87bb-0c09f06af2a3" />
 
-Processed.bmp
-[processed.bmp](https://github.com/user-attachments/files/36475122/processed.bmp)
+Processed.bmp \
+<img width="400" alt="Screenshot 2026-12-16 at 7 35 51 PM" src="https://github.com/user-attachments/files/36475122/processed.bmp"/>
 
 
 ## BPN 
