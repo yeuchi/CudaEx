@@ -51,13 +51,10 @@ Output: processed.bmp
 <img width="1228" height="442" alt="Screenshot 2026-12-17 at 7 39 56 PM" src="https://github.com/user-attachments/assets/355105f3-e37d-42ee-b52c-c65eaa5ec210" />
 
 ## PinnedMem
-Clone of RGBInputs project with use of PinnedMem \
-Changed bitmap load into ReadBmpInfo(), ReadBmp()
-
 Input: any 24bpp bitmap image not compressed (example provided) \
 Output: processed.bmp
-> ./pin snail.bmp
-<img width="400" alt="Screenshot 2026-11-25 at 6 07 20 PM" src="https://github.com/user-attachments/assets/3e6e1453-b9ef-4d66-b2db-dec0563d0e8c" />
+> ./pin ../input_images/snail.bmp ../icc_profiles/sRGB-elle-V4-srgbtrc.icc ../icc_profiles/ClayRGB-elle-V4-g22.icc
+<img width="1232" height="426" alt="Screenshot 2026-12-17 at 7 41 46 PM" src="https://github.com/user-attachments/assets/704dc72c-1ed5-41b5-9945-c1d36200e0a7" />
 
 ## DoubleBuffer
 Clone of PinnedMem project to implement CoddyKit's code. \
