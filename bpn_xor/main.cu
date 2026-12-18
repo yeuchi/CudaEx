@@ -43,7 +43,7 @@ __device__ float requant(float value) {
 //    b: [Out], 
 //    A: [B, Out]
 // ---------------------------------------------------------------------------
-__global__ void forward_linear_sigmoid(const float* __restrict__ X,     // inputs
+__global__ void forward_train_sigmoid(const float* __restrict__ X,     // inputs
                                        const float* __restrict__ W,     // weights  
                                        const float* __restrict__ b,     // hidden layer 4
                                        float* __restrict__ A,           // output
@@ -62,13 +62,13 @@ __global__ void forward_linear_sigmoid(const float* __restrict__ X,     // input
     }
 }
 
-__global__ void forward_kernel_step1( unsigned char * input,
-                                const float* __restrict__ weights,     // weights  
-                                const float* __restrict__ hidden,     // hidden layer 4
-                                float* __restrict__ A,           // output
-                                int INPUT_SIZE,      // input size 3
-                                int OUTPUT_SIZE,    // output size 3
-                                int input_size) {   
+__global__ void forward_image_proc_step1(   unsigned char * input,
+                                            const float* __restrict__ weights,     // weights  
+                                            const float* __restrict__ hidden,     // hidden layer 4
+                                            float* __restrict__ A,           // output
+                                            int INPUT_SIZE,      // input size 3
+                                            int OUTPUT_SIZE,    // output size 3
+                                            int input_size) {   
     int col = blockIdx.x * blockDim.x + threadIdx.x; // Neuron index (OUTPUT_SIZE)
     int row = blockIdx.y * blockDim.y + threadIdx.y; // Sample index (PIXEL_COUNT)
 
@@ -81,20 +81,20 @@ __global__ void forward_kernel_step1( unsigned char * input,
     }
 }
 
-__global__ void forward_kernel_step2( float* __restrict__ input,
-                                const float* __restrict__ weights,     // weights  
-                                const float* __restrict__ hidden,     // hidden layer 4
-                                unsigned char *  output,           // output
-                                int INPUT_SIZE,      // input size 3
-                                int OUTPUT_SIZE,    // output size 3
-                                int input_size) {   
+__global__ void forward_image_proc_step2( float* __restrict__ input,
+                                            const float* __restrict__ weights,     // weights  
+                                            const float* __restrict__ hidden,     // hidden layer 4
+                                            unsigned char *  output,           // output
+                                            int HIDDEN_SIZE,      // hidden layer size 4
+                                            int OUTPUT_SIZE,    // output size 3
+                                            int INPUT_ARRAY_LEN) {   
     int col = blockIdx.x * blockDim.x + threadIdx.x; // Neuron index (OUTPUT_SIZE)
     int row = blockIdx.y * blockDim.y + threadIdx.y; // Sample index (PIXEL_COUNT)
 
-    if (row * INPUT_SIZE < (input_size*4/3) && col < OUTPUT_SIZE) {
+    if (row * HIDDEN_SIZE < (INPUT_ARRAY_LEN*HIDDEN_SIZE/OUTPUT_SIZE) && col < OUTPUT_SIZE) {
         float sum = hidden[col];
-        for (int k = 0; k < INPUT_SIZE; ++k) {
-            sum += input[row * INPUT_SIZE + k]* weights[k * OUTPUT_SIZE + col];
+        for (int k = 0; k < HIDDEN_SIZE; ++k) {
+            sum += input[row * HIDDEN_SIZE + k]* weights[k * OUTPUT_SIZE + col];
         }
         output[row * OUTPUT_SIZE + col] = (unsigned char)(requant(sigmoid(sum))*255.0);
     }
@@ -265,8 +265,8 @@ int main (int argc, char *argv[])
     // Training loop
     for (int epoch = 0; epoch < epochs; ++epoch) {
         // 1. Forward pass
-        forward_linear_sigmoid<<<grid_fwd1, block2D>>>(d_X, d_W1, d_b1, d_A1, B, IN, HID);
-        forward_linear_sigmoid<<<grid_fwd2, block2D>>>(d_A1, d_W2, d_b2, d_A2, B, HID, OUT);
+        forward_train_sigmoid<<<grid_fwd1, block2D>>>(d_X, d_W1, d_b1, d_A1, B, IN, HID);
+        forward_train_sigmoid<<<grid_fwd2, block2D>>>(d_A1, d_W2, d_b2, d_A2, B, HID, OUT);
 
         // 2. Backward pass (compute layer deltas)
         compute_output_delta<<<1, B * OUT>>>(d_A2, d_Y, d_dZ2, B * OUT);
@@ -322,7 +322,7 @@ int main (int argc, char *argv[])
     unsigned char *d_input, *d_output;
 
     CUDA_CHECK(cudaMalloc(&d_input,   height*rowSize));
-    CUDA_CHECK(cudaMalloc(&d_A1,  height*rowSize * 4/3 * sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&d_A1,  height*rowSize * HID/OUT * sizeof(float)));
     CUDA_CHECK(cudaMalloc(&d_output,  height*rowSize));
 
     CUDA_CHECK(cudaMemcpy(d_input,  input,  height*rowSize,   cudaMemcpyHostToDevice));
@@ -332,8 +332,8 @@ int main (int argc, char *argv[])
     */
     dim3 block(16, 16);
     dim3 grid((HID + 15) / 16, (rowSize/3*height + 15) / 16);
-    forward_kernel_step1<<<grid, block>>>(d_input, d_W1, d_b1, d_A1, IN, HID, rowSize* height);
-    forward_kernel_step2<<<grid, block>>>(d_A1, d_W2, d_b2, d_output, HID, OUT,  rowSize* height);
+    forward_image_proc_step1<<<grid, block>>>(d_input, d_W1, d_b1, d_A1, IN, HID, rowSize* height);
+    forward_image_proc_step2<<<grid, block>>>(d_A1, d_W2, d_b2, d_output, HID, OUT,  rowSize* height);
 
     CUDA_CHECK(cudaMemcpy(output, d_output, height*rowSize, cudaMemcpyDeviceToHost));
 
