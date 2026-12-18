@@ -34,7 +34,7 @@ color_converter_cpu.o: ../color_conversion/color_converter_cpu.cpp ../color_conv
 	$(NVCC) -c -o $@ ../color_conversion/color_converter_cpu.cpp $(NVCC_FLAGS)
 
 $(LCMS_LIB):
-	cd $(LCMS_DIR) && ./configure --disable-shared --enable-static
+	cd $(LCMS_DIR) && sh ./configure --disable-shared --enable-static
 	$(MAKE) -C $(LCMS_DIR)/src
 
 $(EXE): $(OBJ) $(LCMS_LIB)
