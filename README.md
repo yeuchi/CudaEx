@@ -45,13 +45,10 @@ The baseline implementation that is compared against by the other implementation
 
 ## UnifiedMem 
 Next best thing to exercising GMAC (recommend library). \
-Clone of RGBInputs project with use of UnifiedMemory \
-Changed bitmap load into ReadBmpInfo(), ReadBmp() 
-
 Input: any 24bpp bitmap image not compressed (example provided) \
 Output: processed.bmp
-> ./unified maxres.bmp
-<img width="400"  alt="Screenshot 2026-11-25 at 6 06 45 PM" src="https://github.com/user-attachments/assets/5cacaf96-1736-417f-a4d6-6e0120a128a6" />
+> ./unified ../input_images/snail.bmp ../icc_profiles/sRGB-elle-V4-srgbtrc.icc ../icc_profiles/ClayRGB-elle-V4-g22.icc
+<img width="1228" height="442" alt="Screenshot 2026-12-17 at 7 39 56 PM" src="https://github.com/user-attachments/assets/355105f3-e37d-42ee-b52c-c65eaa5ec210" />
 
 ## PinnedMem
 Clone of RGBInputs project with use of PinnedMem \
