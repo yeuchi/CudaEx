@@ -106,7 +106,6 @@ unsigned char* readBmp( int *width,             // [out] image width in pixels
     }
 
     // Extract image dimensions and data offset from header
-    uint32_t fileSize = *(uint32_t*)&header[2];
     uint32_t dataOffset = *(uint32_t*)&header[10];
     *width              = *(int32_t*)&header[18];
     *height             = *(int32_t*)&header[22];
@@ -159,7 +158,7 @@ void writeBmp(  char* file_name,        // [in] destination file name path
     infoHeader.biSizeImage = dataSize;
     infoHeader.biXPelsPerMeter = 2835;
     infoHeader.biYPelsPerMeter = 2835;
-    infoHeader.biClrUsed - 0;
+    infoHeader.biClrUsed = 0;
     infoHeader.biClrImportant = 0;
 
     FILE* fp = fopen(file_name, "wb");
@@ -287,7 +286,7 @@ void compareArrays( unsigned char *rgb_orig,    // [in] 1st array
 
         for(int i=0; i<size; i++){
         if(rgb_orig[i] != rgb_read[i]) {
-            printf("image diff: rgb_orig[%d] rgb_read[%d]\n", i, rgb_orig[i], i, rgb_read[i]);
+            //printf("image diff: rgb_orig[%d] rgb_read[%d]\n", i, rgb_orig[i], i, rgb_read[i]);
         }
     }    
 }

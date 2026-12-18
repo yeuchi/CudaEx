@@ -185,6 +185,13 @@ int main (int argc, char *argv[])
         return 1;
     }
 
+    /*
+    Example Command Line
+    This is just for copy paste ease
+
+    ./doublebuf ../input_images/maxres.bmp 
+    */
+
     Timer timer;
     printf("Train...\n"); 
     startTime(&timer);
@@ -308,16 +315,6 @@ int main (int argc, char *argv[])
     unsigned char *output = (unsigned char*)malloc(height*rowSize);
 
     // Read GPU capability ----------------------------------------------
-
-    int deviceId = 0; // Check the first GPU
-    cudaDeviceProp prop;
-    
-    // Fetch device properties
-    cudaError_t status = cudaGetDeviceProperties(&prop, deviceId);
-
-    int maxThreadsPerBlock = prop.maxThreadsPerBlock;
-    int maxThreadsPerMultiProcessor = prop.maxThreadsPerMultiProcessor;
-    int maxGridSize = prop.maxGridSize[0];
 
     unsigned char *d_input, *d_output;
 
