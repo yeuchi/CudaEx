@@ -231,14 +231,30 @@ int main (int argc, char *argv[])
 	}
 
     // Host weights & biases (initialized deterministically for reproducibility)
-    float h_W1[IN * HID]  = { 0.5f, -0.4f,  0.3f, -0.2f,
-                            -0.3f,  0.6f, -0.5f,  0.4f,
-                            -0.3f,  0.6f, -0.5f,  0.4f};
-    float h_b1[HID]       = { 0.0f,  0.0f,  0.0f,  0.0f};
-    float h_W2[HID * OUT] = { 0.5f, -0.4f,  0.3f, -0.2f,
-                            -0.3f,  0.6f, -0.5f,  0.4f,
-                            -0.3f,  0.6f, -0.5f,  0.4f};
-    float h_b2[OUT]       = { 0.0f, 0.0f, 0.0f};
+    float *h_W1 = (float*)malloc(sizeof(float)*IN * HID);
+    float *h_W2 = (float*)malloc(sizeof(float)*OUT * HID);
+    for(int i=0; i< IN * HID; i++ ){
+        h_W1[i] = (float) rand() / (float)RAND_MAX * (float)0.001;
+        h_W2[i] = (float) rand() / (float)RAND_MAX * (float)0.001;
+    }
+
+    float *h_b1 = (float*)malloc(sizeof(float)*HID);
+    for(int j=0; i< HID; i++ ){
+        h_b1[j] = (float) rand() / (float)RAND_MAX * (float)0.001;
+    }
+
+    float *h_b2 = (float*)malloc(sizeof(float)*OUT);
+    for(int k=0; k< OUT; k++ ){
+        h_b2[k] = (float) rand() / (float)RAND_MAX * (float)0.001;
+    }
+    //                         = { 0.5f, -0.4f,  0.3f, -0.2f,
+    //                         -0.3f,  0.6f, -0.5f,  0.4f,
+    //                         -0.3f,  0.6f, -0.5f,  0.4f};
+    // float h_b1[HID]       = { 0.0f,  0.0f,  0.0f,  0.0f};
+    // float h_W2[HID * OUT] = { 0.5f, -0.4f,  0.3f, -0.2f,
+    //                         -0.3f,  0.6f, -0.5f,  0.4f,
+    //                         -0.3f,  0.6f, -0.5f,  0.4f};
+    // float h_b2[OUT]       = { 0.0f, 0.0f, 0.0f};
 
     // Device allocations
     float *d_X, *d_Y, *d_W1, *d_b1, *d_A1, *d_W2, *d_b2, *d_A2, *d_dZ1, *d_dZ2;
