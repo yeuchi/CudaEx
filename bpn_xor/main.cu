@@ -62,6 +62,11 @@ __global__ void forward_train_sigmoid(const float* __restrict__ X,     // inputs
     }
 }
 
+// ---------------------------------------------------------------------------
+// 1. FORWARD PASS: input and output pixel data (unsigned char 0-255) instead of float
+//    Use this to process images after training 
+//    Same logic as above but different type and size
+// ---------------------------------------------------------------------------
 __global__ void forward_image_proc_step1(   unsigned char * input,
                                             const float* __restrict__ weights,     // weights  
                                             const float* __restrict__ hidden,     // hidden layer 4
@@ -212,6 +217,10 @@ int main (int argc, char *argv[])
     float *h_Y = (float*)malloc(sizeof(float)*B * OUT);
 	srand ((unsigned) time (NULL));								// seed for random #
 
+    /* 
+     * Identity training data set for input and output
+     * After trainining the result should be near identical
+     */
     // initial identity volume of RGB grid data
     int i = 0;
     for (int r = 0; r < STEP; r ++)
@@ -247,14 +256,6 @@ int main (int argc, char *argv[])
     for(int k=0; k< OUT; k++ ){
         h_b2[k] = (float) rand() / (float)RAND_MAX * (float)0.001;
     }
-    //                         = { 0.5f, -0.4f,  0.3f, -0.2f,
-    //                         -0.3f,  0.6f, -0.5f,  0.4f,
-    //                         -0.3f,  0.6f, -0.5f,  0.4f};
-    // float h_b1[HID]       = { 0.0f,  0.0f,  0.0f,  0.0f};
-    // float h_W2[HID * OUT] = { 0.5f, -0.4f,  0.3f, -0.2f,
-    //                         -0.3f,  0.6f, -0.5f,  0.4f,
-    //                         -0.3f,  0.6f, -0.5f,  0.4f};
-    // float h_b2[OUT]       = { 0.0f, 0.0f, 0.0f};
 
     // Device allocations
     float *d_X, *d_Y, *d_W1, *d_b1, *d_A1, *d_W2, *d_b2, *d_A2, *d_dZ1, *d_dZ2;
