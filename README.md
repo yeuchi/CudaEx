@@ -104,8 +104,9 @@ https://github.com/yeuchi/ColorVolumeTargets
 5. Colorbration - color space conversions
 https://github.com/yeuchi/colorbration/tree/master/android
 
-6. Parallel training BPN by geromidg, Github
-https://github.com/geromidg/backpropagation_cuda
+6. Thoenig Adrian Neural networks Cuda Tutorial, YouTube
+https://github.com/ThoenigAdrian/NeuralNetworksCudaTutorial/tree/main
+https://www.youtube.com/watch?v=mzTBlIXKV5E
 
 7. Double Buffer Example, Coddykit
 https://www.coddykit.com/courses/learn_cuda/the-double-buffering-pipeline-12275510
